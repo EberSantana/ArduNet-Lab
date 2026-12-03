@@ -2277,15 +2277,15 @@ var NODES = [
  {id:"sw",x:360,y:150,t:"Switch",s:"camada 2",d:"Interliga todos os módulos. Aprende MACs por porta (tabela CAM). Se possível, use um VLAN/switch isolado da rede da escola."},
  {id:"rt",x:560,y:40,t:"Roteador",s:"192.168.50.1",d:"Gateway e DNS do laboratório; fornece Internet apenas para o NTP do módulo 4 (opcional)."}
 ];
-MODS.forEach(function(m,i){ NODES.push({id:m.id,x:60+i*90,y:290,t:"M"+m.n,s:"192.168.50"+m.ip,d:"Módulo "+m.n+" — "+m.nome+". MAC final 0x0"+m.n+"."}); });
+MODS.forEach(function(m,i){ NODES.push({id:m.id,x:20+i*88,y:290,t:"M"+m.n,s:"192.168.50"+m.ip,d:"Módulo "+m.n+" — "+m.nome+". MAC final 0x0"+m.n+"."}); });
 
 function renderHome(){
   var h = '<div class="card"><h2>Bem-vindo ao laboratório</h2><p>Estes 8 módulos transformam o <b>Arduino Uno + Ethernet Shield</b> em um host de rede para estudar protocolos, monitoramento, IoT e segurança da informação. Cada módulo começa com a montagem do Uno e a prática em sala e segue com passo a passo com pontos de verificação, esquema de ligação, código comentado, testes, caderno, ilustrações dos componentes, diagramas de sequência dos protocolos, mais de 35 questões (flashcards, V ou F, caderno e quiz de múltipla escolha) e dois problemas PBL.</p><div class="info"><b>Primeira vez com protoboard, IDE ou Wireshark?</b> Abra o guia <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="guia">Antes de começar</button>: segurança, protoboard, resistor, IDE, IP fixo, Wireshark e método para achar erros.</div><div class="warn">O Uno R3 <b>não</b> tem rede nativa: usamos o Ethernet Shield (W5100/W5500). Alternativas: Arduino Uno R4 WiFi (biblioteca WiFiS3) ou ESP32 — a lógica dos módulos se mantém, mas a biblioteca de rede muda.</div></div>';
   h += '<div class="card"><h3>Mapa da rede do laboratório (clique nos nós)</h3><svg viewBox="0 0 720 360" id="map" role="img" aria-label="Topologia do laboratório">';
   NODES.forEach(function(n){ if (n.id !== "sw") h += '<line x1="'+(n.x+((n.id==="pc"||n.id==="rt")?40:35))+'" y1="'+(n.y+((n.id==="pc"||n.id==="rt")?44:0))+'" x2="400" y2="150" stroke="currentColor" opacity=".35" stroke-width="2"/>'; });
   NODES.forEach(function(n){
-    var big = (n.id==="pc"||n.id==="rt"||n.id==="sw"), w = big?80:70, hh = big?44:50;
-    h += '<g data-node="'+n.id+'" style="cursor:pointer"><rect x="'+n.x+'" y="'+n.y+'" width="'+w+'" height="'+hh+'" rx="10" fill="'+(n.id==="sw"?"#374151":big?"#2F9E41":"#14532d")+'"/><text x="'+(n.x+w/2)+'" y="'+(n.y+19)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">'+n.t+'</text><text x="'+(n.x+w/2)+'" y="'+(n.y+hh-10)+'" text-anchor="middle" fill="#e2e8f0" font-size="'+(big?9.5:8)+'">'+n.s.replace("192.168.50","…50")+'</text></g>';
+    var big = (n.id==="pc"||n.id==="rt"||n.id==="sw"), w = big?100:70, hh = big?44:50, bx = big?n.x-10:n.x;
+    h += '<g data-node="'+n.id+'" style="cursor:pointer"><rect x="'+bx+'" y="'+n.y+'" width="'+w+'" height="'+hh+'" rx="10" fill="'+(n.id==="sw"?"#374151":big?"#2F9E41":"#14532d")+'"/><text x="'+(bx+w/2)+'" y="'+(n.y+19)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">'+n.t+'</text><text x="'+(bx+w/2)+'" y="'+(n.y+hh-10)+'" text-anchor="middle" fill="#e2e8f0" font-size="'+(big?9.5:8)+'">'+n.s.replace("192.168.50","…50")+'</text></g>';
   });
   h += '</svg><div class="info" id="nodeinfo">Clique em um nó para ver sua função e endereço. Rede: 192.168.50.0/24 · máscara 255.255.255.0.</div></div>';
   var acc = 0;
