@@ -1639,8 +1639,19 @@ var TESTES = {
 MODS.forEach(function(m){ if (DET[m.id]) m.passos = DET[m.id]; });
 (function(){ Object.keys(TESTES).forEach(function(k){ var el = document.createElement('script'); el.type = 'text/plain'; el.id = k; el.textContent = '\n' + TESTES[k]; document.body.appendChild(el); }); })();
 function bbSVG(){
-  var x = function(c){ return 70 + (c-1)*28; }, R = {A:176,B:200,C:224,D:248,E:272,F:324,G:348,H:372,I:396,J:420};
-  var s = '<svg viewBox="0 0 640 470" role="img" aria-label="Protoboard com um resistor, um LED e dois fios">';
+  var x = function(c){ return 70 + (c-1)*28; }, R = {A:176,B:200,C:224,D:248,E:272,F:324,G:348,H:372,I:396,J:420}, DY = 150;
+  var s = '<svg viewBox="0 0 640 '+(470+DY)+'" role="img" aria-label="Trecho do Arduino com o pino digital D6 em destaque e, abaixo, a protoboard com um resistor, um LED e dois fios">';
+  /* ---- trecho da placa Arduino com o cabeçalho digital D13 a D2 ---- */
+  var P = [13,12,11,10,9,8,null,7,6,5,4,3,2], PX = function(i){ return 128 + i*30; }, d6 = PX(P.indexOf(6));
+  s += '<rect x="84" y="6" width="472" height="112" rx="12" fill="#00878F" stroke="#00666c" stroke-width="2"/>';
+  s += '<text x="100" y="104" font-size="13" font-weight="700" fill="#fff" letter-spacing="1.5">ARDUINO UNO</text><text x="100" y="86" font-size="11" fill="#d1f2f2" letter-spacing="1">PINOS DIGITAIS D13 A D2</text><text x="540" y="104" text-anchor="end" font-size="11" fill="#d1f2f2">trecho da placa</text>';
+  s += '<rect x="'+(PX(0)-14)+'" y="34" width="'+(PX(5)-PX(0)+28)+'" height="26" rx="4" fill="#111827"/><rect x="'+(PX(7)-14)+'" y="34" width="'+(PX(12)-PX(7)+28)+'" height="26" rx="4" fill="#111827"/>';
+  P.forEach(function(n,i){ if (n === null) return; var on = n === 6;
+    if (on) s += '<rect x="'+(PX(i)-13)+'" y="32" width="26" height="30" rx="5" fill="none" stroke="#f97316" stroke-width="3"/>';
+    s += '<rect x="'+(PX(i)-6)+'" y="41" width="12" height="12" rx="2" fill="'+(on ? '#f97316' : '#4b5563')+'"/>';
+    s += '<text x="'+PX(i)+'" y="'+(on ? 27 : 26)+'" text-anchor="middle" font-size="'+(on ? 16 : 12)+'" font-weight="700" fill="'+(on ? '#fdba74' : '#e5f6f6')+'">'+(on ? 'D6' : n)+'</text>'; });
+  /* ---- protoboard, deslocada para baixo ---- */
+  s += '<g transform="translate(0,'+DY+')">';
   s += '<rect x="12" y="68" width="616" height="388" rx="14" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>';
   s += '<line x1="40" y1="86" x2="602" y2="86" stroke="#dc2626" stroke-width="3"/><line x1="40" y1="130" x2="602" y2="130" stroke="#2563eb" stroke-width="3"/>';
   s += '<text x="22" y="103" font-size="17" fill="#dc2626" font-weight="700">+</text><text x="22" y="123" font-size="17" fill="#2563eb" font-weight="700">−</text>';
@@ -1650,9 +1661,6 @@ function bbSVG(){
   Object.keys(R).forEach(function(k){ s += '<text x="40" y="'+(R[k]+5)+'" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">'+k+'</text>'; for (c = 1; c <= 20; c++) s += '<circle cx="'+x(c)+'" cy="'+R[k]+'" r="4.2" fill="#374151"/>'; });
   [1,5,9,10,15,20].forEach(function(k){ s += '<text x="'+x(k)+'" y="446" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">'+k+'</text>'; });
   s += '<rect x="26" y="288" width="588" height="18" rx="4" fill="#cbd5e1"/><text x="250" y="301" font-size="12" fill="#1f2937">canal central: separa as metades A–E e F–J</text>';
-  /* fio laranja: D6 -> A5 */
-  s += '<rect x="'+(x(5)-38)+'" y="2" width="76" height="22" rx="6" fill="#111827"/><text x="'+x(5)+'" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">pino D6</text>';
-  s += '<path d="M'+x(5)+' 24 V176" stroke="#f97316" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="'+x(5)+'" cy="176" r="5" fill="#f97316"/>';
   /* fio preto: A10 -> trilho (-) */
   s += '<path d="M'+x(10)+' 176 V118" stroke="#111827" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="'+x(10)+'" cy="176" r="5" fill="#111827"/><circle cx="'+x(10)+'" cy="118" r="5" fill="#111827"/>';
   /* resistor B5 -> B9 */
@@ -1660,12 +1668,22 @@ function bbSVG(){
   [[8,"#dc2626"],[20,"#dc2626"],[32,"#92400e"],[64,"#d4a017"]].forEach(function(b){ s += '<rect x="'+(x(5)+18+b[0])+'" y="190" width="6" height="20" fill="'+b[1]+'"/>'; });
   /* LED C9 (+) e C10 (-) */
   s += '<circle cx="'+((x(9)+x(10))/2)+'" cy="224" r="17" fill="#16a34a" stroke="#14532d" stroke-width="2"/><text x="'+(x(9)+1)+'" y="229" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">+</text><text x="'+(x(10)-1)+'" y="229" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">−</text>';
+  s += '</g>';
+  /* ---- fio laranja: sai do pino D6 e desce até o furo A5 ---- */
+  var a5 = 176 + DY, yc = 140;
+  s += '<path d="M'+d6+' 47 V'+(yc-14)+' Q'+d6+' '+yc+' '+(d6-14)+' '+yc+' H'+(x(5)+14)+' Q'+x(5)+' '+yc+' '+x(5)+' '+(yc+14)+' V'+a5+'" stroke="#f97316" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  s += '<circle cx="'+d6+'" cy="47" r="6" fill="#f97316" stroke="#fff" stroke-width="1.5"/><circle cx="'+x(5)+'" cy="'+a5+'" r="5" fill="#f97316"/>';
+  /* ---- etiqueta com seta para o início do fio ---- */
+  s += '<defs><marker id="bb-seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111827"/></marker></defs>';
+  var lx = d6 + 40, ly = 132;
+  s += '<path d="M'+lx+' '+(ly+19)+' C'+(d6+30)+' '+(ly+19)+' '+(d6+30)+' 90 '+(d6+18)+' 64" stroke="#111827" stroke-width="2.5" fill="none" marker-end="url(#bb-seta)"/>';
+  s += '<rect x="'+lx+'" y="'+ly+'" width="232" height="38" rx="9" fill="#111827" stroke="#fdba74" stroke-width="1.5"/><text x="'+(lx+116)+'" y="'+(ly+25)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Arduino → pino digital <tspan fill="#fdba74">D6</tspan></text>';
   /* legendas numeradas */
   var B = function(n,cx,cy){ return '<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#1f2937" stroke="#fff" stroke-width="2"/><text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'+n+'</text>'; };
-  s += B(1,x(5)+24,52) + B(2,x(5)+18+48,200) + B(3,x(10)+36,224) + B(4,x(10)+24,148) + B(5,x(5),297);
+  s += B(1,x(5)+24,yc+48) + B(2,x(5)+18+48,200+DY) + B(3,x(10)+36,224+DY) + B(4,x(10)+24,148+DY) + B(5,x(5),297+DY);
   s += '</svg>';
   var items = [
-    ["Fio laranja","vai do pino <b>D6</b> do Arduino ao furo <b>A5</b>."],
+    ["Fio laranja","sai do <b>pino digital D6</b> do Arduino (destacado em laranja na placa) e vai ao furo <b>A5</b>."],
     ["Resistor 220 Ω","de <b>B5</b> a <b>B9</b> (faixas: vermelho, vermelho, marrom, dourado)."],
     ["LED","perna longa (+) em <b>C9</b> e perna curta (−) em <b>C10</b>."],
     ["Fio preto","de <b>A10</b> ao trilho (−) azul, que vai ao GND."],
