@@ -1361,22 +1361,41 @@ var TESTES = {
 MODS.forEach(function(m){ if (DET[m.id]) m.passos = DET[m.id]; });
 (function(){ Object.keys(TESTES).forEach(function(k){ var el = document.createElement('script'); el.type = 'text/plain'; el.id = k; el.textContent = '\n' + TESTES[k]; document.body.appendChild(el); }); })();
 function bbSVG(){
-  var x = function(c){ return 60 + (c-1)*20; }, rows = {A:90,B:108,C:126,D:144,E:162,F:204,G:222,H:240,I:258,J:276};
-  var s = '<svg viewBox="0 0 560 330" role="img" aria-label="Protoboard com um LED e um resistor"><rect x="14" y="26" width="532" height="290" rx="10" fill="#e5e7eb" stroke="#9ca3af"/>';
-  s += '<line x1="30" y1="40" x2="530" y2="40" stroke="#dc2626" stroke-width="2"/><line x1="30" y1="62" x2="530" y2="62" stroke="#2563eb" stroke-width="2"/>';
-  s += '<text x="22" y="44" font-size="10" fill="#dc2626" font-weight="700">+</text><text x="22" y="66" font-size="10" fill="#2563eb" font-weight="700">−</text>';
-  for (var c = 1; c <= 24; c++) { [48,70].forEach(function(y){ s += '<circle cx="'+x(c)+'" cy="'+y+'" r="3" fill="#374151" opacity=".7"/>'; }); }
-  s += '<rect x="'+(x(5)-9)+'" y="80" width="18" height="92" rx="9" fill="#f59e0b" opacity=".35" stroke="#f59e0b"/>';
-  Object.keys(rows).forEach(function(r){ s += '<text x="34" y="'+(rows[r]+4)+'" font-size="10" fill="#111827">'+r+'</text>'; for (var c2 = 1; c2 <= 24; c2++) s += '<circle cx="'+x(c2)+'" cy="'+rows[r]+'" r="3.2" fill="#374151"/>'; });
-  [1,5,10,15,20].forEach(function(c3){ s += '<text x="'+x(c3)+'" y="80" text-anchor="middle" font-size="9" fill="#111827">'+c3+'</text>'; });
-  s += '<rect x="30" y="178" width="500" height="14" fill="#cbd5e1"/><text x="280" y="189" text-anchor="middle" font-size="9" fill="#374151">canal central (separa as metades A–E e F–J)</text>';
-  s += '<path d="M'+x(5)+' 90 V10" stroke="#f97316" stroke-width="3" fill="none"/><text x="'+(x(5)+6)+'" y="16" font-size="10" fill="currentColor" font-weight="700">fio laranja → pino D6</text>';
-  s += '<rect x="'+x(5)+'" y="102" width="'+(x(9)-x(5))+'" height="12" rx="5" fill="#d6b88a"/><rect x="'+(x(5)+22)+'" y="102" width="5" height="12" fill="#ef4444"/><rect x="'+(x(5)+34)+'" y="102" width="5" height="12" fill="#ef4444"/><rect x="'+(x(5)+46)+'" y="102" width="5" height="12" fill="#92400e"/>';
-  s += '<text x="'+(x(5)+40)+'" y="98" text-anchor="middle" font-size="9" fill="currentColor">resistor 220 Ω (B5 a B9)</text>';
-  s += '<circle cx="'+((x(9)+x(10))/2)+'" cy="126" r="13" fill="#16a34a"/><text x="'+x(9)+'" y="131" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">+</text><text x="'+x(10)+'" y="131" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">−</text>';
-  s += '<text x="'+(x(10)+22)+'" y="130" font-size="9" fill="currentColor">LED: perna longa (+) em C9, curta (−) em C10</text>';
-  s += '<path d="M'+x(10)+' 144 V70" stroke="#111827" stroke-width="3" fill="none"/><text x="'+(x(10)+8)+'" y="112" font-size="9" fill="currentColor" transform="rotate(0)">fio preto → trilho (−) GND</text>';
-  return s + '</svg>';
+  var x = function(c){ return 70 + (c-1)*28; }, R = {A:176,B:200,C:224,D:248,E:272,F:324,G:348,H:372,I:396,J:420};
+  var s = '<svg viewBox="0 0 640 470" role="img" aria-label="Protoboard com um resistor, um LED e dois fios">';
+  s += '<rect x="12" y="68" width="616" height="388" rx="14" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>';
+  s += '<line x1="40" y1="86" x2="602" y2="86" stroke="#dc2626" stroke-width="3"/><line x1="40" y1="130" x2="602" y2="130" stroke="#2563eb" stroke-width="3"/>';
+  s += '<text x="22" y="103" font-size="17" fill="#dc2626" font-weight="700">+</text><text x="22" y="123" font-size="17" fill="#2563eb" font-weight="700">−</text>';
+  var c, r;
+  for (c = 1; c <= 20; c++) { s += '<circle cx="'+x(c)+'" cy="98" r="4" fill="#374151" opacity=".75"/><circle cx="'+x(c)+'" cy="118" r="4" fill="#374151" opacity=".75"/>'; }
+  [5,9,10].forEach(function(k){ s += '<rect x="'+(x(k)-12)+'" y="162" width="24" height="122" rx="12" fill="#f59e0b" opacity=".3" stroke="#f59e0b" stroke-width="2"/>'; });
+  Object.keys(R).forEach(function(k){ s += '<text x="40" y="'+(R[k]+5)+'" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">'+k+'</text>'; for (c = 1; c <= 20; c++) s += '<circle cx="'+x(c)+'" cy="'+R[k]+'" r="4.2" fill="#374151"/>'; });
+  [1,5,9,10,15,20].forEach(function(k){ s += '<text x="'+x(k)+'" y="446" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">'+k+'</text>'; });
+  s += '<rect x="26" y="288" width="588" height="18" rx="4" fill="#cbd5e1"/><text x="250" y="301" font-size="12" fill="#1f2937">canal central: separa as metades A–E e F–J</text>';
+  /* fio laranja: D6 -> A5 */
+  s += '<rect x="'+(x(5)-38)+'" y="2" width="76" height="22" rx="6" fill="#111827"/><text x="'+x(5)+'" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">pino D6</text>';
+  s += '<path d="M'+x(5)+' 24 V176" stroke="#f97316" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="'+x(5)+'" cy="176" r="5" fill="#f97316"/>';
+  /* fio preto: A10 -> trilho (-) */
+  s += '<path d="M'+x(10)+' 176 V118" stroke="#111827" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="'+x(10)+'" cy="176" r="5" fill="#111827"/><circle cx="'+x(10)+'" cy="118" r="5" fill="#111827"/>';
+  /* resistor B5 -> B9 */
+  s += '<line x1="'+x(5)+'" y1="200" x2="'+x(9)+'" y2="200" stroke="#9ca3af" stroke-width="4"/><rect x="'+(x(5)+18)+'" y="190" width="'+(x(9)-x(5)-36)+'" height="20" rx="9" fill="#d6b88a" stroke="#92400e"/>';
+  [[8,"#dc2626"],[20,"#dc2626"],[32,"#92400e"],[64,"#d4a017"]].forEach(function(b){ s += '<rect x="'+(x(5)+18+b[0])+'" y="190" width="6" height="20" fill="'+b[1]+'"/>'; });
+  /* LED C9 (+) e C10 (-) */
+  s += '<circle cx="'+((x(9)+x(10))/2)+'" cy="224" r="17" fill="#16a34a" stroke="#14532d" stroke-width="2"/><text x="'+(x(9)+1)+'" y="229" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">+</text><text x="'+(x(10)-1)+'" y="229" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">−</text>';
+  /* legendas numeradas */
+  var B = function(n,cx,cy){ return '<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="#1f2937" stroke="#fff" stroke-width="2"/><text x="'+cx+'" y="'+(cy+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'+n+'</text>'; };
+  s += B(1,x(5)+24,52) + B(2,x(5)+18+48,200) + B(3,x(10)+36,224) + B(4,x(10)+24,148) + B(5,x(5),297);
+  s += '</svg>';
+  var items = [
+    ["Fio laranja","vai do pino <b>D6</b> do Arduino ao furo <b>A5</b>."],
+    ["Resistor 220 Ω","de <b>B5</b> a <b>B9</b> (faixas: vermelho, vermelho, marrom, dourado)."],
+    ["LED","perna longa (+) em <b>C9</b> e perna curta (−) em <b>C10</b>."],
+    ["Fio preto","de <b>A10</b> ao trilho (−) azul, que vai ao GND."],
+    ["Faixa amarela","os 5 furos da mesma coluna (A–E) estão ligados entre si por dentro."]
+  ];
+  var l = '<ol style="list-style:none;padding:0;margin:10px 0">';
+  items.forEach(function(it,i){ l += '<li style="display:flex;gap:10px;align-items:flex-start;margin:7px 0"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--card);text-align:center;font-weight:700;line-height:24px;font-size:.85rem">'+(i+1)+'</span><span><b>'+it[0]+':</b> '+it[1]+'</span></li>'; });
+  return s + l + '</ol>';
 }
 function resSVG(){
   var s = '<svg viewBox="0 0 360 90" role="img" aria-label="Resistor de 220 ohms"><line x1="10" y1="45" x2="350" y2="45" stroke="#9ca3af" stroke-width="4"/><rect x="80" y="22" width="200" height="46" rx="20" fill="#d6b88a"/>';
