@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-a11y-cores>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArduNet Lab — Projeto de Redes com Arduino</title>
 <style>
-:root{--bg:#f4f7f4;--card:#fff;--ink:#1c2a21;--mut:#5a6b60;--line:#dde6df;--ifg:#2F9E41;--ifr:#CD191E;--acc:#237a33;--acc2:#CD191E;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--code:#0f172a;--codeink:#e2e8f0}
-@media (prefers-color-scheme:dark){:root{--bg:#0c1510;--card:#142019;--ink:#e6f0e8;--mut:#9bb0a2;--line:#243529;--acc:#5fd07a;--acc2:#ff6b6f;--code:#07100a}}@media (prefers-color-scheme:dark){nav button.on{color:#06210d}}
+:root{--bg:#f4f7f4;--card:var(--panel,#fff);--ink:#1c2a21;--mut:var(--muted,#5a6b60);--line:#dde6df;--ifg:#2F9E41;--ifr:#CD191E;--acc:var(--accent,#237a33);--acc2:var(--bad,#CD191E);--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--code:#0f172a;--codeink:#e2e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1510;--ink:#e6f0e8;--line:#243529;--code:#07100a}}
 .hub-barra{--panel:var(--card);--ink-2:var(--ink);--accent:var(--acc)}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,#1d6b2b,#2F9E41);color:#fff;padding:22px 20px;border-bottom:5px solid #CD191E}
+header{background:var(--side,#0B1F3B);color:var(--side-ink,#fff);padding:22px 20px;border-bottom:5px solid var(--accent,#007A35)}
 header h1{margin:0 0 4px;font-size:1.45rem}
 header p{margin:0;opacity:.9;font-size:.95rem}
 .total{margin-top:12px;height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;max-width:420px}
@@ -19,7 +19,7 @@ header p{margin:0;opacity:.9;font-size:.95rem}
 nav{position:sticky;top:12px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 10px;border-radius:9px;cursor:pointer;font:inherit;font-size:.92rem}
 nav button:hover{background:var(--bg)}
-nav button.on{background:var(--acc);color:#fff}
+nav button.on{background:var(--acc);color:var(--accent-ink,#fff)}
 nav .pb{height:4px;background:var(--line);border-radius:9px;margin-top:5px;overflow:hidden}
 nav .pb i{display:block;height:100%;background:var(--ok);width:0}
 nav .sep{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 10px 2px}
@@ -28,7 +28,7 @@ main{min-width:0}
 h2{margin:.1em 0 .3em;font-size:1.35rem}h3{margin:.2em 0 .5em;font-size:1.05rem}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:99px;cursor:pointer;font:inherit;font-size:.88rem}
-.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 3px 0 var(--ifr)}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 3px 0 var(--acc)}
 .pill{display:inline-block;font-size:.75rem;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut);margin-right:5px}
 ul.clean{margin:.3em 0;padding-left:1.1em}
 .step{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--bg)}
