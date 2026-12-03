@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArduNet Lab — Projeto de Redes com Arduino</title>
 <style>
-:root{--bg:#f5f7fb;--card:#fff;--ink:#14213d;--mut:#5b6b8c;--line:#dfe5f1;--acc:#1f6feb;--acc2:#0ea5a4;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--code:#0f172a;--codeink:#e2e8f0}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#121b2e;--ink:#e6ecf8;--mut:#93a4c6;--line:#23304d;--acc:#5aa2ff;--acc2:#2dd4bf;--code:#050a14}}
+:root{--bg:#f4f7f4;--card:#fff;--ink:#1c2a21;--mut:#5a6b60;--line:#dde6df;--ifg:#2F9E41;--ifr:#CD191E;--acc:#237a33;--acc2:#CD191E;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--code:#0f172a;--codeink:#e2e8f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1510;--card:#142019;--ink:#e6f0e8;--mut:#9bb0a2;--line:#243529;--acc:#5fd07a;--acc2:#ff6b6f;--code:#07100a}}@media (prefers-color-scheme:dark){nav button.on{color:#06210d}}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,#0b2a5b,#0e7490);color:#fff;padding:22px 20px}
+header{background:linear-gradient(120deg,#1d6b2b,#2F9E41);color:#fff;padding:22px 20px;border-bottom:5px solid #CD191E}
 header h1{margin:0 0 4px;font-size:1.45rem}
 header p{margin:0;opacity:.9;font-size:.95rem}
 .total{margin-top:12px;height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;max-width:420px}
-.total i{display:block;height:100%;background:#7dd3fc;width:0;transition:width .4s}
+.total i{display:block;height:100%;background:#fff;width:0;transition:width .4s}
 .wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;max-width:1280px;margin:0 auto;padding:18px}
 nav{position:sticky;top:12px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:9px 10px;border-radius:9px;cursor:pointer;font:inherit;font-size:.92rem}
@@ -27,7 +27,7 @@ main{min-width:0}
 h2{margin:.1em 0 .3em;font-size:1.35rem}h3{margin:.2em 0 .5em;font-size:1.05rem}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:99px;cursor:pointer;font:inherit;font-size:.88rem}
-.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:0 3px 0 var(--ifr)}
 .pill{display:inline-block;font-size:.75rem;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut);margin-right:5px}
 ul.clean{margin:.3em 0;padding-left:1.1em}
 .step{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--bg)}
@@ -1440,7 +1440,7 @@ var RELAT = ["Introdução e objetivos","Arquitetura (topologia, IPs, tópicos M
 function integProg(){ var n = ENTREG.length, d = 0; ENTREG.forEach(function(x,i){ if (S.integ.chk[i]) d++; }); return d/n; }
 function integScore(){ var t = 0, c = 0; CRIT.forEach(function(k,i){ var l = S.integ.rub[i]; if (l !== undefined) { t += k.w * LVF[l]; c++; } }); return [t, c]; }
 function archSVG(){
-  var N = [["PC / Servidor","Mosquitto + consolidador.py",300,20,150,52,"#1f6feb"],["Switch","isolado do laboratório",300,130,150,44,"#0e7490"],["Arduino A","Acesso RFID + Violação (.105/.106)",30,250,200,52,"#14532d"],["Arduino B","Monitor de hosts + MQTT (.101/.103)",285,250,200,52,"#14532d"],["Arduino C","Honeypot + logger NTP (.107/.104)",540,250,180,52,"#14532d"]];
+  var N = [["PC / Servidor","Mosquitto + consolidador.py",300,20,150,52,"#2F9E41"],["Switch","isolado do laboratório",300,130,150,44,"#374151"],["Arduino A","Acesso RFID + Violação (.105/.106)",30,250,200,52,"#14532d"],["Arduino B","Monitor de hosts + MQTT (.101/.103)",285,250,200,52,"#14532d"],["Arduino C","Honeypot + logger NTP (.107/.104)",540,250,180,52,"#14532d"]];
   var s = '<svg viewBox="0 0 750 330" role="img" aria-label="Arquitetura do projeto integrador">';
   s += '<line x1="375" y1="72" x2="375" y2="130" stroke="currentColor" opacity=".4" stroke-width="2"/>';
   [130,385,630].forEach(function(x){ s += '<line x1="375" y1="174" x2="'+x+'" y2="250" stroke="currentColor" opacity=".4" stroke-width="2"/>'; });
@@ -2174,7 +2174,7 @@ function renderHome(){
   NODES.forEach(function(n){ if (n.id !== "sw") h += '<line x1="'+(n.x+((n.id==="pc"||n.id==="rt")?40:35))+'" y1="'+(n.y+((n.id==="pc"||n.id==="rt")?44:0))+'" x2="400" y2="150" stroke="currentColor" opacity=".35" stroke-width="2"/>'; });
   NODES.forEach(function(n){
     var big = (n.id==="pc"||n.id==="rt"||n.id==="sw"), w = big?80:70, hh = big?44:50;
-    h += '<g data-node="'+n.id+'" style="cursor:pointer"><rect x="'+n.x+'" y="'+n.y+'" width="'+w+'" height="'+hh+'" rx="10" fill="'+(n.id==="sw"?"#0e7490":big?"#1f6feb":"#14532d")+'"/><text x="'+(n.x+w/2)+'" y="'+(n.y+19)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">'+n.t+'</text><text x="'+(n.x+w/2)+'" y="'+(n.y+hh-10)+'" text-anchor="middle" fill="#e2e8f0" font-size="'+(big?9.5:8)+'">'+n.s.replace("192.168.50","…50")+'</text></g>';
+    h += '<g data-node="'+n.id+'" style="cursor:pointer"><rect x="'+n.x+'" y="'+n.y+'" width="'+w+'" height="'+hh+'" rx="10" fill="'+(n.id==="sw"?"#374151":big?"#2F9E41":"#14532d")+'"/><text x="'+(n.x+w/2)+'" y="'+(n.y+19)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">'+n.t+'</text><text x="'+(n.x+w/2)+'" y="'+(n.y+hh-10)+'" text-anchor="middle" fill="#e2e8f0" font-size="'+(big?9.5:8)+'">'+n.s.replace("192.168.50","…50")+'</text></g>';
   });
   h += '</svg><div class="info" id="nodeinfo">Clique em um nó para ver sua função e endereço. Rede: 192.168.50.0/24 · máscara 255.255.255.0.</div></div>';
   var acc = 0;
