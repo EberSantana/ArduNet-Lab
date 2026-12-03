@@ -552,6 +552,7 @@ try { var raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.pa
 if (!S.integ) S.integ = {chk:{},rub:{}};
 if (!S.prat) S.prat = {};
 if (!S.sub) S.sub = {};
+if (!S.ferr) S.ferr = {};
 if (!S.v2) { S.steps = {}; S.v2 = 1; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -1406,6 +1407,116 @@ function renderGuia(){
   document.getElementById("main").innerHTML = h;
 }
 
+/* ===== Ferramentas (passo a passo) ===== */
+var FERR = [
+{ id:"ide", nome:"Arduino IDE", tag:"Programar a placa",
+  oque:"Programa onde você escreve o código (sketch), compila e envia para o Arduino pelo cabo USB. Também abre o Monitor Serial.",
+  uso:["Todos os módulos: escrever, verificar e carregar o sketch","Teste de bancada: Blink e sketches de teste de cada módulo"],
+  inst:[["Windows","Baixe a Arduino IDE 2.x em arduino.cc/en/software e execute o instalador. Aceite instalar os drivers quando o Windows perguntar."],["Linux","Baixe o AppImage (ou instale pelo Flatpak). Depois libere a porta USB: sudo usermod -aG dialout $USER e saia e entre na sessão de novo."]],
+  passos:[["Conecte o Arduino Uno ao PC pelo cabo USB (sem o shield encaixado na primeira vez, se quiser isolar problemas).","O LED ON da placa acende."],["Abra a IDE e clique em Tools > Board > Arduino AVR Boards > Arduino Uno.","O nome da placa aparece no topo da janela."],["Clique em Tools > Port e escolha a porta com (Arduino Uno), por exemplo COM3 ou /dev/ttyACM0.","A porta fica marcada com um ponto."],["Abra File > Examples > 01.Basics > Blink.","O código do Blink aparece na tela."],["Clique em Verificar (✓).","Na parte de baixo: Done compiling."],["Clique em Carregar (→).","Done uploading e o LED L (pino 13) da placa começa a piscar a cada 1 s."]],
+  cmds:[["Ctrl+R","Verificar (compilar)"],["Ctrl+U","Carregar para a placa"],["Ctrl+Shift+M","Abrir o Monitor Serial"],["Ctrl+T","Formatar o código"]],
+  erros:[["A porta não aparece em Tools > Port","Troque o cabo (alguns só carregam, não transmitem dados), use outra porta USB e, em clones com chip CH340, instale o driver CH340."],["avrdude: stk500_getsync() not in sync","Placa ou porta errada em Tools. Desconecte fios dos pinos D0 e D1 e tente de novo."],["Permission denied em /dev/ttyACM0 (Linux)","Rode sudo usermod -aG dialout $USER, saia da sessão e entre de novo."],["fatal error: Ethernet.h: No such file","Falta a biblioteca. Veja a ferramenta Bibliotecas."]],
+  cuidado:"Antes de carregar um sketch novo, confira se a placa e a porta continuam selecionadas. É a causa número 1 de erro de upload." },
+
+{ id:"lib", nome:"Gerenciador de bibliotecas", tag:"Instalar Ethernet, PubSubClient, MFRC522",
+  oque:"Parte da Arduino IDE que baixa bibliotecas prontas. Elas trazem o código que fala com o shield de rede, o MQTT e o leitor RFID.",
+  uso:["Módulos 1 a 4, 6 e 7: Ethernet","Módulo 3 e projeto integrador: PubSubClient","Módulo 5: MFRC522"],
+  inst:[["Todos","Já vem dentro da Arduino IDE. É preciso internet no PC na hora de instalar."]],
+  passos:[["Clique em Sketch > Include Library > Manage Libraries (ou Ctrl+Shift+I).","Abre a barra lateral Library Manager."],["Pesquise Ethernet e instale a biblioteca Ethernet, da Arduino.","Aparece INSTALLED ao lado do nome."],["Pesquise PubSubClient e instale a de Nick O'Leary.","INSTALLED."],["Pesquise MFRC522 e instale a MFRC522 (GithubCommunity).","INSTALLED."],["Confira em File > Examples: devem existir os exemplos Ethernet, PubSubClient e MFRC522.","Os três nomes aparecem na lista."]],
+  cmds:[["Sketch > Include Library","Lista as bibliotecas instaladas"],["#include <Ethernet.h>","Linha no código que usa a biblioteca"]],
+  erros:[["No such file or directory ao compilar","A biblioteca não está instalada. Instale pelo gerenciador e compile de novo."],["Aviso: multiple libraries were found","É só um aviso. A IDE escolhe uma; o sketch segue funcionando."],["Parou de compilar depois de atualizar","Volte a versão anterior: no gerenciador, escolha a versão na caixa ao lado do nome e clique em Install."]],
+  cuidado:"Instale as bibliotecas em casa ou no laboratório com internet antes da aula. Sem internet na bancada isolada, não dá para baixar na hora." },
+
+{ id:"serial", nome:"Monitor Serial", tag:"Ver o que o Arduino diz",
+  oque:"Janela da Arduino IDE que mostra os textos que o Arduino envia pelo USB (Serial.println) e deixa você mandar comandos.",
+  uso:["Todos os módulos: ver o IP obtido, mensagens de erro e confirmações","Testes de bancada: leitura do reed, do botão e do LM35"],
+  inst:[["Todos","Já vem dentro da Arduino IDE."]],
+  passos:[["Carregue um sketch que usa Serial.begin(9600).","Done uploading."],["Clique no ícone da lupa (canto superior direito) ou use Ctrl+Shift+M.","Abre o painel Serial Monitor embaixo."],["No canto do painel, deixe a velocidade em 9600 baud, igual ao Serial.begin(9600).","Os textos aparecem legíveis."],["Aperte o botão RESET da placa.","As mensagens do início do sketch aparecem de novo."]],
+  cmds:[["Serial.begin(9600);","No setup(): liga a comunicação"],["Serial.println(valor);","Envia uma linha de texto ao PC"]],
+  erros:[["Aparecem símbolos estranhos","A velocidade do monitor é diferente do Serial.begin. Acerte o baud."],["Não aparece nada","Aperte RESET, confirme a porta em Tools > Port e veja se o sketch chama Serial.begin."],["Janela travada depois de reconectar o cabo","Feche o Monitor Serial, confira a porta e abra de novo."]],
+  cuidado:"Só um programa usa a porta serial por vez. Feche o Monitor Serial antes de carregar um sketch novo se a IDE reclamar de porta ocupada." },
+
+{ id:"ipfixo", nome:"IP fixo no PC", tag:"Colocar o PC na rede 192.168.50.0/24",
+  oque:"Configurar o PC com um endereço escolhido por você, e não um recebido automaticamente. Assim o PC e os Arduinos conversam na mesma rede da bancada.",
+  uso:["Todos os módulos: o PC da bancada usa 192.168.50.10","Wireshark, Mosquitto, Python e nmap dependem disso"],
+  inst:[["Windows","Configurações > Rede e Internet > Ethernet > Editar atribuição de IP > Manual > IPv4 ligado. IP 192.168.50.10, máscara 255.255.255.0, gateway e DNS em branco (ou 192.168.50.1 se houver roteador). Salvar."],["Linux","Em um terminal: nmcli con mod 'Wired connection 1' ipv4.addresses 192.168.50.10/24 ipv4.method manual e depois nmcli con up 'Wired connection 1'. O nome da conexão pode ser diferente: veja com nmcli con show."]],
+  passos:[["Ligue o cabo do PC ao switch da bancada.","A luz da porta do switch acende."],["Aplique o IP fixo conforme a instalação acima.","A conexão Ethernet aparece como conectada."],["Confira: no Windows digite ipconfig, no Linux ip a.","Aparece 192.168.50.10 na placa Ethernet."]],
+  cmds:[["ipconfig","Windows: mostra o IP do PC"],["ip a","Linux: mostra o IP do PC"],["ping 192.168.50.10","Testa o próprio endereço"]],
+  erros:[["Sem internet depois do IP fixo","É normal: o switch é isolado. Use o Wi-Fi para internet e deixe o cabo só para o laboratório."],["Aviso de IP duplicado","Outro equipamento usa o mesmo endereço. Confira o Mapa de bancada e troque o IP do duplicado."],["O PC fica em 169.254.x.x","O IP manual não foi aplicado. Repita o passo e salve."]],
+  cuidado:"Ao terminar o laboratório, volte o PC para IP automático (DHCP) para não ficar sem rede em casa ou na escola." },
+
+{ id:"ping", nome:"Terminal: ping e arp", tag:"Testar se o equipamento responde",
+  oque:"Comandos básicos do terminal. O ping pergunta se um equipamento está vivo. O arp mostra a tabela que liga cada IP ao MAC.",
+  uso:["Todos os módulos: o primeiro teste depois de ligar o Arduino","Mapa de bancada: descobrir o MAC de cada placa"],
+  inst:[["Windows","Pressione Win+R, digite cmd e Enter. Abre o Prompt de Comando."],["Linux","Abra o Terminal (Ctrl+Alt+T)."]],
+  passos:[["Digite ping 192.168.50.101 (troque pelo IP do seu módulo).","Aparecem linhas Resposta de 192.168.50.101 com tempo em ms."],["Digite arp -a.","Aparece uma tabela com o IP do Arduino e o MAC DE-AD-BE-EF-FE-01 (no Windows com traços, no Linux com dois pontos)."],["Anote o IP e o MAC no Mapa de bancada.","Os dois campos preenchidos sem aviso de duplicidade."]],
+  cmds:[["ping 192.168.50.101","Testa a resposta de um equipamento"],["ping -n 10 192.168.50.101","Windows: envia 10 pings"],["ping -c 10 192.168.50.101","Linux: envia 10 pings"],["arp -a","Mostra a tabela IP e MAC"]],
+  erros:[["Esgotado o tempo limite / Request timed out","Verifique cabo, luz do switch, IP do PC (192.168.50.10) e se o sketch já iniciou o Ethernet.begin."],["Host de destino inacessível","O PC está em outra faixa de IP. Refaça o IP fixo."],["O arp não mostra o Arduino","Dê um ping primeiro: o arp só lista quem já conversou com o PC."]],
+  cuidado:"Ping sem resposta não quer dizer que o Arduino quebrou. Quase sempre é cabo, IP ou o sketch ainda não iniciado." },
+
+{ id:"python", nome:"Python 3", tag:"Servidor de logs e consolidador",
+  oque:"Linguagem de programação que roda no PC. No laboratório, executa o servidor_logs.py (porta 8080) e o consolidador de eventos do projeto integrador.",
+  uso:["Módulo 5: servidor_logs.py","Projeto integrador: consolidador de eventos (precisa do paho-mqtt)"],
+  inst:[["Windows","Baixe em python.org/downloads. Na primeira tela do instalador, marque Add python.exe to PATH antes de clicar em Install."],["Linux","Normalmente já vem instalado. Se não: sudo apt install python3 python3-pip python3-venv."]],
+  passos:[["Abra o terminal e digite python --version (no Linux, python3 --version).","Aparece Python 3.x.x."],["Salve o código do módulo como servidor_logs.py e abra o terminal na pasta onde ele está.","O comando dir (Windows) ou ls (Linux) lista o arquivo."],["Execute python servidor_logs.py (no Windows também vale py servidor_logs.py).","O terminal fica parado, aguardando conexões, sem erro."],["Abra o navegador em http://localhost:8080.","A página do servidor abre."],["Para encerrar, volte ao terminal e pressione Ctrl+C.","O prompt volta."],["Só para o projeto integrador: pip install paho-mqtt (versão 2 ou superior).","Aparece Successfully installed paho-mqtt."]],
+  cmds:[["python --version","Confere a versão"],["py servidor_logs.py","Windows: executa o servidor"],["python3 servidor_logs.py","Linux: executa o servidor"],["pip install paho-mqtt","Instala a biblioteca MQTT do consolidador"],["python3 -m venv venv","Linux: cria ambiente isolado (veja o erro externally-managed-environment)"]],
+  erros:[["python não é reconhecido como comando","O PATH não foi marcado na instalação. Use py no lugar de python ou reinstale marcando Add python.exe to PATH."],["Address already in use (porta 8080)","Outra execução ainda está aberta. Feche o terminal anterior ou use Ctrl+C nele."],["Janela do firewall do Windows","Permita o acesso em Rede privada. Sem isso, o Arduino não alcança o PC."],["externally-managed-environment (Linux)","Crie um ambiente: python3 -m venv venv, depois source venv/bin/activate e rode o pip install de novo."],["AttributeError: CallbackAPIVersion","O paho-mqtt é antigo. Atualize com pip install --upgrade paho-mqtt."]],
+  cuidado:"O servidor_logs.py usa só bibliotecas que já vêm com o Python. O consolidador é o único que precisa do pip." },
+
+{ id:"mosquitto", nome:"Mosquitto (broker MQTT)", tag:"O correio das mensagens MQTT",
+  oque:"Programa que recebe mensagens publicadas em tópicos e entrega a quem assinou esses tópicos. Os dispositivos nunca falam direto entre si: passam pelo broker.",
+  uso:["Módulo 3: Arduino publica e assina tópicos","Projeto integrador: todos os módulos enviam eventos ao mesmo broker"],
+  inst:[["Windows","Baixe em mosquitto.org/download e instale. Adicione a pasta C:\\Program Files\\mosquitto ao PATH, ou execute os comandos dentro dessa pasta."],["Linux","sudo apt install mosquitto mosquitto-clients. Antes de rodar manualmente: sudo systemctl stop mosquitto."]],
+  passos:[["Crie o arquivo lab.conf com as duas linhas: listener 1883 0.0.0.0 e allow_anonymous true.","O arquivo existe na pasta."],["No Windows, se o Mosquitto roda como serviço, pare-o: net stop mosquitto (terminal como administrador).","Mensagem informando que o serviço foi interrompido."],["Inicie o broker: mosquitto -c lab.conf -v.","O terminal mostra mosquitto version ... starting e Opening ipv4 listen socket on port 1883."],["Abra um segundo terminal e assine: mosquitto_sub -h 192.168.50.10 -t lab/#","O terminal fica aguardando."],["Abra um terceiro terminal e publique: mosquitto_pub -h 192.168.50.10 -t lab/teste -m ola","No terminal do assinante aparece ola. No terminal do broker aparecem Received PUBLISH e Sending PUBLISH."],["Só então ligue o Arduino do Módulo 3.","O terminal do broker mostra New client connected from 192.168.50.103."]],
+  cmds:[["mosquitto -c lab.conf -v","Inicia o broker com log detalhado"],["mosquitto_sub -h IP -t lab/#","Assina todos os tópicos que começam com lab/"],["mosquitto_pub -h IP -t lab/teste -m ola","Publica a mensagem ola"],["mosquitto_sub -h IP -t lab/# -v","Assina e mostra também o nome do tópico"]],
+  erros:[["Address already in use","O Mosquitto já está rodando (serviço do Windows ou systemd). Pare o serviço e inicie de novo."],["Connection refused no mosquitto_sub","O broker não está rodando, o IP está errado ou o firewall bloqueia a porta 1883. Libere a porta no firewall do PC."],["O Arduino conecta e cai sempre","Dois clientes com o mesmo clientId derrubam um ao outro. Use um id único por placa."],["PubSubClient com state -2","Falha ao conectar: confira o IP do broker no sketch, a porta 1883 e se o broker está de pé."]],
+  cuidado:"allow_anonymous true serve só para a bancada isolada. Fora do laboratório, use usuário e senha, permissões por tópico e TLS." },
+
+{ id:"wireshark", nome:"Wireshark", tag:"Enxergar os pacotes na rede",
+  oque:"Analisador de pacotes. Mostra cada pacote que passa pela placa de rede do PC: quem enviou, para quem, qual protocolo e o conteúdo.",
+  uso:["Módulo 1: ARP, ICMP e TCP","Módulo 2: HTTP","Módulo 3: MQTT","Módulo 4: NTP","Módulo 7: tentativas na porta 2323"],
+  inst:[["Windows","Baixe em wireshark.org e instale. Mantenha marcado o Npcap quando o instalador oferecer. Sem ele não há captura."],["Linux","sudo apt install wireshark. Responda Sim a permitir captura sem root e rode sudo usermod -aG wireshark $USER; saia e entre de novo."]],
+  passos:[["Abra o Wireshark.","A tela inicial lista as interfaces com gráficos de atividade."],["Dê dois cliques na interface Ethernet (a do cabo, com a linha se movendo).","A captura começa e os pacotes aparecem."],["No campo de filtro (barra verde), digite ip.addr==192.168.50.101 e pressione Enter.","A barra fica verde e só os pacotes desse IP ficam na lista."],["Clique em um pacote e abra as camadas no painel do meio.","Aparecem Ethernet, IP e o protocolo (TCP, UDP...)."],["Pare a captura no quadrado vermelho antes de analisar com calma.","A lista deixa de crescer."]],
+  cmds:[["arp","Mostra só ARP"],["icmp","Mostra só ping"],["http","Mostra só HTTP"],["mqtt","Mostra só MQTT"],["udp.port==123","Mostra só NTP"],["tcp.port==2323","Mostra o tráfego do honeypot"],["ip.addr==192.168.50.101","Tudo de e para um equipamento"],["Ctrl+E","Inicia ou para a captura"]],
+  erros:[["Nenhuma interface na lista","O Npcap não foi instalado (Windows) ou falta permissão (Linux). Reinstale marcando o Npcap ou entre no grupo wireshark."],["Captura vazia","Você escolheu a interface errada. Use a do cabo, a que mostra atividade."],["Barra do filtro vermelha","Erro de sintaxe no filtro. Veja se usou == e não =."],["Não vejo o tráfego entre dois Arduinos","O switch envia o tráfego só às portas envolvidas. Você vê o que passa pelo PC e os broadcasts."]],
+  cuidado:"Capture apenas a rede da bancada. Não capture a rede da escola ou de outras pessoas: dados de terceiros são protegidos pela LGPD." },
+
+{ id:"curl", nome:"curl", tag:"Fazer requisições HTTP no terminal",
+  oque:"Comando que acessa uma URL e mostra a resposta bruta. Serve para testar o servidor web do Arduino sem o navegador, vendo os cabeçalhos.",
+  uso:["Módulo 2: testar a página e os dados do servidor do Arduino","Módulo 7: provocar o honeypot com conexões simples"],
+  inst:[["Windows","Já vem no Windows 10 e 11. No PowerShell, digite curl.exe (o nome curl sozinho é um atalho para outro comando e dá resultado diferente)."],["Linux","Já vem instalado. Se não: sudo apt install curl."]],
+  passos:[["Digite curl http://192.168.50.102/ (troque pelo IP do módulo).","O terminal mostra o texto ou HTML que o Arduino devolve."],["Digite curl -i http://192.168.50.102/.","Aparecem os cabeçalhos: HTTP/1.1 200 OK e Content-Type."],["Digite curl -m 5 http://192.168.50.199/ (IP que não existe).","Depois de 5 segundos: Connection timed out."]],
+  cmds:[["curl URL","Mostra o corpo da resposta"],["curl -i URL","Cabeçalhos e corpo"],["curl -v URL","Detalhes da conexão (depuração)"],["curl -m 5 URL","Desiste depois de 5 segundos"]],
+  erros:[["Failed to connect / Connection refused","O Arduino responde, mas nada escuta nessa porta. Confirme a porta 80 no sketch."],["Connection timed out","Sem caminho até o equipamento. Teste o ping e o IP do PC."],["No PowerShell a saída vem estranha","Use curl.exe no lugar de curl."]],
+  cuidado:"Use apenas nos equipamentos da sua bancada." },
+
+{ id:"nmap", nome:"nmap", tag:"Descobrir equipamentos e portas abertas",
+  oque:"Scanner de rede. Descobre quais equipamentos estão ativos e quais portas estão abertas em cada um.",
+  uso:["Módulo 1: descobrir o Arduino na rede","Módulo 2: confirmar a porta 80","Módulo 7: conferir o honeypot na porta 2323"],
+  inst:[["Windows","Baixe em nmap.org e instale. O instalador inclui o Npcap."],["Linux","sudo apt install nmap."]],
+  passos:[["Abra o terminal e digite nmap --version.","Aparece Nmap version 7.x."],["Descubra quem está ativo: nmap -sn 192.168.50.0/24.","Lista os equipamentos com Host is up. Devem aparecer o PC e os Arduinos ligados."],["Veja as portas de um módulo: nmap -p 1-1000 192.168.50.102.","Tabela PORT STATE SERVICE. Para o servidor web: 80/tcp open http."],["Teste o honeypot: nmap -p 2323 192.168.50.107.","2323/tcp open. No Monitor Serial do Módulo 7 aparece o registro da conexão."]],
+  cmds:[["nmap -sn 192.168.50.0/24","Lista os equipamentos ativos"],["nmap -p 80 IP","Verifica uma porta"],["nmap -p 1-1000 IP","Verifica as portas de 1 a 1000"],["nmap -Pn IP","Não usa ping antes (quando aparece host down)"]],
+  erros:[["Host seems down","O equipamento não responde ao ping. Se ele está ligado, tente -Pn."],["Demora muito","Limite as portas com -p. Não varra as 65535 no Uno, que tem pouca memória."],["Pedem permissão de administrador","Alguns tipos de scan exigem admin. Use -sT, que não exige."]],
+  cuidado:"Varrer redes ou máquinas que não são suas, sem autorização, pode ser crime. Use somente nos equipamentos da sua bancada, com o professor ciente." }
+];
+function ferrDone(){ var n = 0; FERR.forEach(function(f){ if (S.ferr[f.id]) n++; }); return n; }
+function renderFerr(){
+  var h = '<div class="card"><h2>Ferramentas do laboratório</h2><p>Passo a passo para instalar e usar cada ferramenta, com o que deve aparecer na tela e o que fazer quando algo dá errado. Teste todas <b>antes</b> da primeira aula prática e marque as que já funcionam no seu PC.</p><div class="pill">Testadas: '+ferrDone()+' de '+FERR.length+'</div><div class="nav-pb" style="height:6px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(ferrDone()/FERR.length*100)+'%;background:var(--ok)"></i></div></div>';
+  FERR.forEach(function(f,i){
+    h += '<details class="card"'+(i===0?' open':'')+'><summary style="cursor:pointer;font-weight:700;font-size:1.05rem">'+(i+1)+' · '+esc(f.nome)+' <span class="pill">'+esc(f.tag)+'</span>'+(S.ferr[f.id]?' <span class="pill" style="color:var(--ok)">testado ✓</span>':'')+'</summary><div style="margin-top:10px">';
+    h += '<p>'+esc(f.oque)+'</p><h3>Onde você usa</h3><ul class="clean">'+f.uso.map(function(u){return '<li>'+esc(u)+'</li>';}).join('')+'</ul>';
+    h += '<h3>Instalação</h3><ul class="clean">'+f.inst.map(function(x){return '<li><b>'+esc(x[0])+':</b> '+esc(x[1])+'</li>';}).join('')+'</ul>';
+    h += '<h3>Primeiro uso, passo a passo</h3>';
+    f.passos.forEach(function(p,j){ h += '<div class="step"><div class="n">'+(j+1)+'</div><div><div>'+esc(p[0])+'</div><div class="chk"><b>Você deve ver:</b> '+esc(p[1])+'</div></div></div>'; });
+    h += '<h3>Comandos e atalhos úteis</h3><table><tr><th>Comando</th><th>Para que serve</th></tr>'+f.cmds.map(function(c){return '<tr><td><code>'+esc(c[0])+'</code></td><td>'+esc(c[1])+'</td></tr>';}).join('')+'</table>';
+    h += '<h3>Se algo deu errado</h3><table><tr><th>O que aparece</th><th>O que fazer</th></tr>'+f.erros.map(function(c){return '<tr><td>'+esc(c[0])+'</td><td>'+esc(c[1])+'</td></tr>';}).join('')+'</table>';
+    h += '<div class="warn"><b>Cuidado:</b> '+esc(f.cuidado)+'</div>';
+    h += '<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-ferr="'+f.id+'" '+(S.ferr[f.id]?'checked':'')+' style="width:20px;height:20px;accent-color:var(--ok)"> Testei esta ferramenta no meu computador e funcionou</label>';
+    h += '</div></details>';
+  });
+  document.getElementById("main").innerHTML = h;
+}
+
 var HORAS = {m0:12,m1:14,m2:16,m3:16,m4:12,m5:16,m6:12,m7:14};
 var HX = [["Projeto integrador",11,"Integra monitor, MQTT, NTP, RFID, sensor de violação e honeypot em um painel único de segurança de rede, com relatório técnico e apresentação."],["Avaliações e recuperação",4,"Prova prática de bancada, quiz final e devolutiva."]];
 var TOTAL_H = 127;
@@ -1952,7 +2063,7 @@ function modProg(m){
 function totalProg(){ var s = 0; MODS.forEach(function(m){ s += modProg(m); }); return s / MODS.length; }
 
 function renderNav(){
-  var h = '<button class="'+(CUR==="home"?"on":"")+'" data-go="home">Visão geral</button><button class="'+(CUR==="guia"?"on":"")+'" data-go="guia">Antes de começar (guia)</button><button class="'+(CUR==="mapa"?"on":"")+'" data-go="mapa">Mapa de bancada (turma)</button><button class="'+(CUR==="folhas"?"on":"")+'" data-go="folhas">Folhas para imprimir</button><button class="'+(CUR==="casa"?"on":"")+'" data-go="casa">Prática em casa (extensão)</button><div class="sep">Módulos</div>';
+  var h = '<button class="'+(CUR==="home"?"on":"")+'" data-go="home">Visão geral</button><button class="'+(CUR==="guia"?"on":"")+'" data-go="guia">Antes de começar (guia)</button><button class="'+(CUR==="ferr"?"on":"")+'" data-go="ferr">Ferramentas (passo a passo)</button><button class="'+(CUR==="mapa"?"on":"")+'" data-go="mapa">Mapa de bancada (turma)</button><button class="'+(CUR==="folhas"?"on":"")+'" data-go="folhas">Folhas para imprimir</button><button class="'+(CUR==="casa"?"on":"")+'" data-go="casa">Prática em casa (extensão)</button><div class="sep">Módulos</div>';
   MODS.forEach(function(m){
     var p = Math.round(modProg(m)*100);
     h += '<button class="'+(CUR===m.id?"on":"")+'" data-go="'+m.id+'">'+m.n+' · '+m.curto+'<div class="pb"><i style="width:'+p+'%"></i></div></button>';
@@ -2194,6 +2305,7 @@ function render(){
   document.body.classList.toggle("pf", TAB === "folha" && !!MODS.filter(function(m){return m.id===CUR;})[0]);
   if (CUR === "home") renderHome();
   else if (CUR === "guia") renderGuia();
+  else if (CUR === "ferr") renderFerr();
   else if (CUR === "mapa") renderMapa();
   else if (CUR === "folhas") renderFolhas();
   else if (CUR === "casa") renderCasa();
@@ -2229,6 +2341,7 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("change", function(e){
   var el = e.target;
+  if (el.matches("[data-ferr]")) { var fk = el.getAttribute("data-ferr"); if (el.checked) S.ferr[fk] = true; else delete S.ferr[fk]; save(); var ds = el.closest("details"); render(); var nd = document.querySelectorAll("#main details"); for (var q = 0; q < nd.length; q++) { var cb = nd[q].querySelector("[data-ferr=\""+fk+"\"]"); if (cb) nd[q].open = true; else nd[q].open = false; } return; }
   if (el.matches("[data-prat]")) { var pk = el.getAttribute("data-prat"); if (el.checked) S.prat[pk] = true; else delete S.prat[pk]; save(); el.closest(".step").classList.toggle("done", el.checked); return; }
   if (el.matches("[data-integ]")) { var ik = el.getAttribute("data-integ"); if (el.checked) S.integ.chk[ik] = true; else delete S.integ.chk[ik]; save(); render(); return; }
   if (el.matches("[data-rub]")) { S.integ.rub[el.getAttribute("data-rub")] = parseInt(el.getAttribute("data-lv"),10); save(); render(); return; }
