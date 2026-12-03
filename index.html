@@ -543,6 +543,279 @@ cli.connect(BROKER, 1883, 60)
 cli.loop_forever()
 </script>
 
+<script type="text/plain" id="c-b1a">
+// B1 — Blink: pisca o LED que já vem na placa (pino 13)
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);     // LED_BUILTIN = pino 13 no Uno
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH);  // acende (5 V no pino)
+  delay(1000);                      // espera 1000 ms = 1 s
+  digitalWrite(LED_BUILTIN, LOW);   // apaga (0 V no pino)
+  delay(1000);
+}
+</script>
+
+<script type="text/plain" id="c-b1">
+// B1 — Pisca-pisca com LED externo no pino 6
+const int LED = 6;                  // pino onde o resistor + LED estão ligados
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED, HIGH);
+  delay(500);                       // 0,5 s aceso
+  digitalWrite(LED, LOW);
+  delay(500);                       // 0,5 s apagado
+}
+</script>
+
+<script type="text/plain" id="c-b2">
+// B2 — LED acende enquanto o botão está apertado
+const int BOTAO = 3;
+const int LED = 6;
+
+void setup() {
+  pinMode(BOTAO, INPUT_PULLUP);     // resistor interno liga o pino ao 5 V
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(BOTAO) == LOW) {  // apertado = LOW
+    digitalWrite(LED, HIGH);
+  } else {
+    digitalWrite(LED, LOW);
+  }
+}
+</script>
+
+<script type="text/plain" id="c-b2b">
+// B2 — Cada aperto alterna o LED (liga/desliga)
+const int BOTAO = 3;
+const int LED = 6;
+bool ligado = false;                // guarda o estado atual do LED
+
+void setup() {
+  pinMode(BOTAO, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  if (digitalRead(BOTAO) == LOW) {        // detectou um aperto
+    ligado = !ligado;                     // inverte o estado
+    digitalWrite(LED, ligado ? HIGH : LOW);
+    delay(50);                            // ignora o repique dos contatos
+    while (digitalRead(BOTAO) == LOW) {   // espera soltar o botão
+    }
+    delay(50);
+  }
+}
+</script>
+
+<script type="text/plain" id="c-b3a">
+// B3 — Olá, Serial: mostra uma contagem no Monitor Serial
+int contagem = 0;
+
+void setup() {
+  Serial.begin(9600);               // velocidade: 9600 baud
+}
+
+void loop() {
+  Serial.print("Ola, Serial! contagem = ");
+  Serial.println(contagem);
+  contagem++;                       // soma 1
+  delay(1000);
+}
+</script>
+
+<script type="text/plain" id="c-b3">
+// B3 — Conta os apertos do botão e pisca o LED a cada 5
+const int BOTAO = 3;
+const int LED = 6;
+int apertos = 0;
+
+void setup() {
+  pinMode(BOTAO, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Aperte o botao...");
+}
+
+void loop() {
+  if (digitalRead(BOTAO) == LOW) {
+    apertos++;
+    Serial.print("Apertos: ");
+    Serial.println(apertos);
+    delay(50);                            // repique
+    while (digitalRead(BOTAO) == LOW) {   // espera soltar
+    }
+    delay(50);
+
+    if (apertos % 5 == 0) {               // resto da divisão por 5 igual a 0
+      for (int i = 0; i < 3; i++) {       // pisca 3 vezes
+        digitalWrite(LED, HIGH);
+        delay(150);
+        digitalWrite(LED, LOW);
+        delay(150);
+      }
+    }
+  }
+}
+</script>
+
+<script type="text/plain" id="c-b4a">
+// B4 — Lê o potenciômetro no A0 e mostra o valor no Monitor Serial
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int valor = analogRead(A0);       // 0 a 1023
+  Serial.println(valor);
+  delay(200);
+}
+</script>
+
+<script type="text/plain" id="c-b4">
+// B4 — O potenciômetro controla o brilho do LED (PWM no pino 6)
+const int LED = 6;                  // o pino 6 tem PWM (marcado com ~)
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  int valor = analogRead(A0);                // 0 a 1023
+  int brilho = map(valor, 0, 1023, 0, 255);  // converte para 0 a 255
+  analogWrite(LED, brilho);                  // PWM
+  Serial.print("Lido: ");
+  Serial.print(valor);
+  Serial.print("  Brilho: ");
+  Serial.println(brilho);
+  delay(50);
+}
+</script>
+
+<script type="text/plain" id="c-b5a">
+// B5 — Primeiro bipe
+const int BUZZER = 8;
+
+void setup() {
+}
+
+void loop() {
+  tone(BUZZER, 1000, 200);          // 1000 Hz por 200 ms
+  delay(1000);
+}
+</script>
+
+<script type="text/plain" id="c-b5b">
+// B5 — Escala musical (dó, ré, mi, fá, sol, lá, si, dó)
+const int BUZZER = 8;
+int notas[] = {262, 294, 330, 349, 392, 440, 494, 523};   // frequências em Hz
+
+void setup() {
+}
+
+void loop() {
+  for (int i = 0; i < 8; i++) {
+    tone(BUZZER, notas[i], 300);    // toca a nota i por 300 ms
+    delay(350);                     // pausa curta entre as notas
+  }
+  delay(2000);
+}
+</script>
+
+<script type="text/plain" id="c-b5">
+// B5 — Campainha: botão no pino 3, buzzer no pino 8
+const int BOTAO = 3;
+const int BUZZER = 8;
+
+void setup() {
+  pinMode(BOTAO, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(BOTAO) == LOW) {
+    tone(BUZZER, 660, 300);         // "ding"
+    delay(350);
+    tone(BUZZER, 523, 500);         // "dong"
+    delay(550);
+    noTone(BUZZER);
+  }
+}
+</script>
+
+<script type="text/plain" id="c-b6a">
+// B6 — Lê o LM35 e mostra a temperatura (média de 10 leituras)
+const int SENSOR = A0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  long soma = 0;
+  for (int i = 0; i < 10; i++) {
+    soma += analogRead(SENSOR);
+    delay(10);
+  }
+  float leitura = soma / 10.0;                   // média
+  float temp = leitura * 5.0 / 1023.0 * 100.0;   // 10 mV por °C
+  Serial.print("Temperatura: ");
+  Serial.print(temp, 1);                         // 1 casa decimal
+  Serial.println(" C");
+  delay(500);
+}
+</script>
+
+<script type="text/plain" id="c-b6">
+// B6 — Alarme de temperatura com histerese
+const int SENSOR = A0;
+const int LED = 6;
+const int BUZZER = 8;
+const float LIMITE_ON = 30.0;       // liga o alarme acima de 30 °C
+const float LIMITE_OFF = 29.0;      // desliga abaixo de 29 °C
+bool alarme = false;
+
+float lerTemperatura() {
+  long soma = 0;
+  for (int i = 0; i < 10; i++) {
+    soma += analogRead(SENSOR);
+    delay(10);
+  }
+  return (soma / 10.0) * 5.0 / 1023.0 * 100.0;
+}
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  float temp = lerTemperatura();
+  if (temp > LIMITE_ON) alarme = true;
+  if (temp < LIMITE_OFF) alarme = false;
+
+  if (alarme) {
+    digitalWrite(LED, HIGH);
+    tone(BUZZER, 1000, 200);
+  } else {
+    digitalWrite(LED, LOW);
+    noTone(BUZZER);
+  }
+
+  Serial.print("Temp: ");
+  Serial.print(temp, 1);
+  Serial.println(alarme ? " C  ALARME" : " C  ok");
+  delay(300);
+}
+</script>
+
 <!-- ===================== LÓGICA ===================== -->
 <script>
 "use strict";
@@ -1639,6 +1912,7 @@ function vRef(mid){
   if (mid === "m5") r = g.concat([vW("Q:3V3","P:3V3","vermelho"),vW("Q:GND","P:GND2","preto"),vW("Q:RST","P:D8","amarelo"),vW("Q:SDA","P:D9","laranja"),vW("Q:MOSI","P:D11","azul"),vW("Q:MISO","P:D12","verde"),vW("Q:SCK","P:D13","amarelo")],vLedBlock("D6",5,"verde"),vLedBlock("D7",15,"vermelho"),vBuzBlock("D5"));
   if (mid === "m6") r = g.concat(vLedBlock("D7",15,"vermelho"),vBuzBlock("D5"),vReedBlock(5));
   if (mid === "m7") r = g.concat(vLedBlock("D7",15,"vermelho"),vBuzBlock("D5"));
+  if (/^b\d$/.test(mid)) r = basRef(mid);
   return JSON.parse(JSON.stringify(r));
 }
 function vXY(id){
@@ -1667,13 +1941,14 @@ function vCheck(mid, parts){
     if (p.k === "s" && p.t === "btn") { var c = vCol(p.a); U.u("t"+c,"b"+c); U.u("t"+(c+2),"b"+(c+2)); }
     [p.a,p.b].forEach(function(x){ if (x && x.charAt(0) === "P") pinUsed[x.slice(2)] = 1; });
   });
-  var R = [], L = [], Z = [], S = [], M = [];
+  var R = [], L = [], Z = [], S = [], M = [], PT = [];
   parts.forEach(function(p){
     if (p.k === "r") R.push({a:F(vNet(p.a)),b:F(vNet(p.b))});
     if (p.k === "l") L.push({a:F(vNet(p.a)),b:F(vNet(p.b)),c:p.c});
     if (p.k === "z") Z.push({a:F(vNet(p.a)),b:F(vNet(p.b))});
     if (p.k === "s") S.push({t:p.t,a:F(vNet(p.a)),b:F(vNet(p.b))});
     if (p.k === "m") M.push({vs:F(p.h+p.c),o:F(p.h+(p.c+1)),g:F(p.h+(p.c+2))});
+    if (p.k === "p") PT.push({vs:F(p.h+p.c),o:F(p.h+(p.c+1)),g:F(p.h+(p.c+2))});
   });
   var GND = F("GND"), V5 = F("P:5V"), V33 = F("P:3V3");
   if (V5 === GND) erros.push("Curto-circuito: o 5V está ligado ao GND. Desconecte o USB e desfaça essa ligação.");
@@ -1683,8 +1958,8 @@ function vCheck(mid, parts){
   for (var i = 0; i < sig.length; i++) for (var j = i+1; j < sig.length; j++) {
     if (sig[i] !== "5V" && sig[i] !== "3V3" && sig[j] !== "5V" && sig[j] !== "3V3" && F("P:"+sig[i]) === F("P:"+sig[j])) erros.push("Os pinos "+sig[i]+" e "+sig[j]+" estão ligados entre si.");
   }
-  ["D10","D4"].forEach(function(n){ if (pinUsed[n]) erros.push("O pino "+n+" é usado pelo Ethernet Shield. Não ligue nada nele."); });
-  if (mid !== "m5") ["D11","D12","D13"].forEach(function(n){ if (pinUsed[n]) erros.push("O pino "+n+" faz parte da comunicação do shield (SPI). Não use neste módulo."); });
+  if (mid.charAt(0) !== "b") ["D10","D4"].forEach(function(n){ if (pinUsed[n]) erros.push("O pino "+n+" é usado pelo Ethernet Shield. Não ligue nada nele."); });
+  if (mid !== "m5" && mid.charAt(0) !== "b") ["D11","D12","D13"].forEach(function(n){ if (pinUsed[n]) erros.push("O pino "+n+" faz parte da comunicação do shield (SPI). Não use neste módulo."); });
   function ledState(pin, cor){
     var pn = F("P:"+pin), found = null, k, l, r;
     for (k = 0; k < L.length; k++) {
@@ -1739,6 +2014,15 @@ function vCheck(mid, parts){
       else if (!M.length) dica = "Coloque o sensor LM35 na protoboard.";
       else { var d = []; M.forEach(function(m){ if (m.vs !== V5) d.push("perna 1 (+Vs) precisa do 5V"); if (m.o !== a0) d.push("perna 2 (Vout) precisa do A0"); if (m.g !== GND) d.push("perna 3 precisa do GND"); }); dica = "Falta: "+d.slice(0,3).join("; ")+"."; }
     }
+    if (kind === "pt") {
+      var okp = false, invp = false, a0p = F("P:A0");
+      PT.forEach(function(q){ if (q.vs === V5 && q.o === a0p && q.g === GND) okp = true; if (q.vs === GND && q.g === V5 && q.o === a0p) invp = true; });
+      txt = "Potenciômetro: perna 1 no 5V, perna do meio (cursor) no A0, perna 3 no GND";
+      ok = okp;
+      if (invp) dica = "As pontas estão trocadas (5V e GND invertidos). Não queima, mas o valor diminui quando você gira para a direita. Troque os dois jumpers.";
+      else if (!PT.length) dica = "Coloque o potenciômetro na protoboard.";
+      else { var dp = []; PT.forEach(function(q){ if (q.vs !== V5) dp.push("a perna 1 precisa do 5V"); if (q.o !== a0p) dp.push("a perna do meio (cursor) precisa do A0"); if (q.g !== GND) dp.push("a perna 3 precisa do GND"); }); dica = "Falta: "+dp.slice(0,3).join("; ")+"."; }
+    }
     if (kind === "rc") {
       var okAll = true, msgs = [];
       VRCMAP.forEach(function(p){
@@ -1775,6 +2059,7 @@ function vTools(mid){
   if (has.buz) t.push(["z","Buzzer"]);
   sp.forEach(function(x){ if (x[0] === "sw") t.push(x[2] === "reed" ? ["sr","Reed switch"] : ["sb","Botão"]); });
   if (has.m) t.push(["m","LM35"]);
+  if (has.pt) t.push(["pt","Potenciômetro"]);
   t.push(["del","Apagar"]);
   return t;
 }
@@ -1802,6 +2087,10 @@ function vPartSVG(p,i){
     var yy = VROW[p.h === "t" ? "A" : "F"] - 14, xx = VX0 + (p.c-1)*VDX - 10;
     return '<g'+ev+'><rect x="'+xx+'" y="'+yy+'" width="'+(2*VDX+20)+'" height="46" rx="12" fill="#1f2937"/><text x="'+(xx+(2*VDX+20)/2)+'" y="'+(yy+22)+'" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">LM35</text><text x="'+(xx+10)+'" y="'+(yy+38)+'" fill="#fca5a5" font-size="8">+Vs</text><text x="'+(xx+VDX+3)+'" y="'+(yy+38)+'" fill="#fff" font-size="8">Out</text><text x="'+(xx+2*VDX+1)+'" y="'+(yy+38)+'" fill="#93c5fd" font-size="8">GND</text></g>';
   }
+  if (p.k === "p") {
+    var py = VROW[p.h === "t" ? "A" : "F"] - 14, px = VX0 + (p.c-1)*VDX - 10, pw = 2*VDX+20;
+    return '<g'+ev+'><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="46" rx="12" fill="#1d4ed8"/><circle cx="'+(px+pw/2)+'" cy="'+(py+17)+'" r="11" fill="#e2e8f0"/><line x1="'+(px+pw/2)+'" y1="'+(py+17)+'" x2="'+(px+pw/2)+'" y2="'+(py+8)+'" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/><text x="'+(px+9)+'" y="'+(py+41)+'" fill="#fca5a5" font-size="8">5V</text><text x="'+(px+pw/2)+'" y="'+(py+41)+'" text-anchor="middle" fill="#fff" font-size="8">A0</text><text x="'+(px+pw-9)+'" y="'+(py+41)+'" text-anchor="end" fill="#93c5fd" font-size="8">GND</text></g>';
+  }
   a = vXY(p.a); b = vXY(p.b); x1 = a[0]; y1 = a[1]; x2 = b[0]; y2 = b[1];
   mx = (x1+x2)/2; my = (y1+y2)/2; len = Math.sqrt((x2-x1)*(x2-x1)+(y2-y1)*(y2-y1)); ang = Math.atan2(y2-y1,x2-x1)*180/Math.PI;
   if (p.k === "s" && p.t === "btn") {
@@ -1823,7 +2112,7 @@ function vPartSVG(p,i){
 function vSVG(mid, ov){
   var P = ov || vState().parts, del = VS.tool === "del", rc = mid === "m5", W = rc ? 960 : 780, s, i, c, r;
   s = '<svg viewBox="0 0 '+W+' 460" style="width:100%;height:auto;max-height:78vh;touch-action:manipulation" role="img" aria-label="Protoboard virtual">';
-  s += '<rect x="26" y="14" width="600" height="116" rx="10" fill="#0e7490"/><text x="40" y="34" fill="#cffafe" font-size="12" font-weight="700">Arduino Uno + Ethernet Shield (pinos que você vai usar)</text>';
+  s += '<rect x="26" y="14" width="600" height="116" rx="10" fill="#0e7490"/><text x="40" y="34" fill="#cffafe" font-size="12" font-weight="700">'+(mid.charAt(0) === "b" ? "Arduino Uno (pinos que você vai usar)" : "Arduino Uno + Ethernet Shield (pinos que você vai usar)")+'</text>';
   s += '<rect x="26" y="150" width="'+(rc?744:748)+'" height="300" rx="10" fill="#e5e7eb" stroke="#9ca3af"/>';
   s += '<rect x="30" y="316" width="'+(VX0+(VCOLS-1)*VDX+10)+'" height="20" fill="#cbd5e1"/><text x="'+(VX0+(VCOLS-1)*VDX/2)+'" y="330" text-anchor="middle" fill="#475569" font-size="9">canal central: as metades A–E e F–J não se ligam por dentro</text>';
   s += '<line x1="30" y1="185" x2="'+(VX0+(VCOLS-1)*VDX+10)+'" y2="185" stroke="#dc2626" stroke-width="1" opacity=".5"/><line x1="30" y1="203" x2="'+(VX0+(VCOLS-1)*VDX+10)+'" y2="203" stroke="#2563eb" stroke-width="1" opacity=".5"/>';
@@ -1905,12 +2194,13 @@ function vPoint(id){
   var st = vState(), t = VS.tool, mm, col;
   VS.msg = "";
   if (!t) { VS.msg = "Escolha uma ferramenta acima antes de clicar na protoboard."; return vRefresh(); }
-  if (t === "m" || t === "sb") {
+  if (t === "m" || t === "sb" || t === "pt") {
     mm = /^H:([A-J])(\d+)$/.exec(id);
     if (!mm) { VS.msg = "Este componente vai em um furo da protoboard (letras A a J)."; return vRefresh(); }
     col = parseInt(mm[2],10);
     if (col > VCOLS - 2) { VS.msg = "Não há 3 colunas livres daqui para a direita. Escolha uma coluna mais à esquerda."; return vRefresh(); }
     if (t === "m") st.parts.push({k:"m",c:col,h:"ABCDE".indexOf(mm[1]) >= 0 ? "t" : "b"});
+    else if (t === "pt") st.parts.push({k:"p",c:col,h:"ABCDE".indexOf(mm[1]) >= 0 ? "t" : "b"});
     else st.parts.push({k:"s",t:"btn",a:"H:E"+col,b:"H:E"+(col+2)});
     save(); VS.res = null; return vRefresh();
   }
@@ -1961,6 +2251,7 @@ function vDesc(p){
   if (p.k === "z") return "Buzzer: lado + em " + vHole(p.a) + " e lado − em " + vHole(p.b);
   if (p.k === "s" && p.t === "reed") return "Reed switch: " + vHole(p.a) + " e " + vHole(p.b);
   if (p.k === "s") { var c = vCol(p.a); return "Botão: colunas " + c + " e " + (c+2) + ", atravessando o canal (pernas em E" + c + ", E" + (c+2) + ", F" + c + ", F" + (c+2) + ")"; }
+  if (p.k === "p") { var Lp = p.h === "t" ? "A" : "F"; return "Potenciômetro: 5V em " + Lp + p.c + ", cursor (A0) em " + Lp + (p.c+1) + ", GND em " + Lp + (p.c+2); }
   if (p.k === "m") { var L = p.h === "t" ? "A" : "F"; return "LM35 (face plana para você): +Vs em " + L + p.c + ", Vout em " + L + (p.c+1) + ", GND em " + L + (p.c+2); }
   return "";
 }
@@ -2091,7 +2382,7 @@ function modProg(m){
 function totalProg(){ var s = 0; MODS.forEach(function(m){ s += modProg(m); }); return s / MODS.length; }
 
 function renderNav(){
-  var h = '<button class="'+(CUR==="home"?"on":"")+'" data-go="home">Visão geral</button><button class="'+(CUR==="guia"?"on":"")+'" data-go="guia">Antes de começar (guia)</button><button class="'+(CUR==="ferr"?"on":"")+'" data-go="ferr">Ferramentas (passo a passo)</button><button class="'+(CUR==="mapa"?"on":"")+'" data-go="mapa">Mapa de bancada (turma)</button><button class="'+(CUR==="folhas"?"on":"")+'" data-go="folhas">Folhas para imprimir</button><button class="'+(CUR==="casa"?"on":"")+'" data-go="casa">Prática em casa (extensão)</button><div class="sep">Módulos</div>';
+  var h = '<button class="'+(CUR==="home"?"on":"")+'" data-go="home">Visão geral</button><button class="'+(CUR==="guia"?"on":"")+'" data-go="guia">Antes de começar (guia)</button><button class="'+(CUR==="ferr"?"on":"")+'" data-go="ferr">Ferramentas (passo a passo)</button><button class="'+(CUR==="mapa"?"on":"")+'" data-go="mapa">Mapa de bancada (turma)</button><button class="'+(CUR==="folhas"?"on":"")+'" data-go="folhas">Folhas para imprimir</button><button class="'+(CUR==="casa"?"on":"")+'" data-go="casa">Prática em casa (extensão)</button><div class="sep">Nivelamento (antes dos módulos)</div><button class="'+(CUR==="basico"?"on":"")+'" data-go="basico">Arduino Básico · 6 aulas<div class="pb"><i style="width:'+Math.round(basTotal()*100)+'%"></i></div></button><div class="sep">Módulos</div>';
   MODS.forEach(function(m){
     var p = Math.round(modProg(m)*100);
     h += '<button class="'+(CUR===m.id?"on":"")+'" data-go="'+m.id+'">'+m.n+' · '+m.curto+'<div class="pb"><i style="width:'+p+'%"></i></div></button>';
@@ -2105,11 +2396,11 @@ function renderNav(){
 
 function wiringSVG(m){
   var w = m.wiring, rowH = 54, H = Math.max(190, w.length*rowH + 40), W = 720;
-  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Esquema de ligação do módulo '+m.n+'">';
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Esquema de ligação '+(m.bas ? "da aula " : "do módulo ")+m.n+'">';
   s += '<rect x="14" y="14" width="190" height="'+(H-28)+'" rx="14" fill="#0e7490" opacity=".95"/>';
   s += '<text x="109" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Arduino Uno R3</text>';
-  s += '<text x="109" y="64" text-anchor="middle" fill="#cffafe" font-size="11">+ Ethernet Shield</text>';
-  s += '<text x="109" y="'+(H-26)+'" text-anchor="middle" fill="#cffafe" font-size="11">IP 192.168.50'+m.ip+'</text>';
+  s += '<text x="109" y="64" text-anchor="middle" fill="#cffafe" font-size="11">'+(m.bas ? "" : "+ Ethernet Shield")+'</text>';
+  s += '<text x="109" y="'+(H-26)+'" text-anchor="middle" fill="#cffafe" font-size="11">'+(m.bas ? "" : "IP 192.168.50"+m.ip)+'</text>';
   w.forEach(function(r,i){
     var y = 90 + i*rowH - (w.length>3?0:0);
     if (y > H-50) y = H-50;
@@ -2308,7 +2599,7 @@ var NODES = [
 MODS.forEach(function(m,i){ NODES.push({id:m.id,x:20+i*88,y:290,t:"M"+m.n,s:"192.168.50"+m.ip,d:"Módulo "+m.n+" — "+m.nome+". MAC final 0x0"+m.n+"."}); });
 
 function renderHome(){
-  var h = '<div class="card"><h2>Bem-vindo ao laboratório</h2><p>Estes 8 módulos transformam o <b>Arduino Uno + Ethernet Shield</b> em um host de rede para estudar protocolos, monitoramento, IoT e segurança da informação. Cada módulo começa com a montagem do Uno e a prática em sala e segue com passo a passo com pontos de verificação, esquema de ligação, código comentado, testes, caderno, ilustrações dos componentes, diagramas de sequência dos protocolos, mais de 35 questões (flashcards, V ou F, caderno e quiz de múltipla escolha) e dois problemas PBL.</p><div class="info"><b>Primeira vez com protoboard, IDE ou Wireshark?</b> Abra o guia <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="guia">Antes de começar</button>: segurança, protoboard, resistor, IDE, IP fixo, Wireshark e método para achar erros.</div><div class="warn">O Uno R3 <b>não</b> tem rede nativa: usamos o Ethernet Shield (W5100/W5500). Alternativas: Arduino Uno R4 WiFi (biblioteca WiFiS3) ou ESP32 — a lógica dos módulos se mantém, mas a biblioteca de rede muda.</div><div class="info"><b>Rede de cada bancada:</b> o roteador <b>TP-Link TL-WR829N</b> (192.168.50.1) liga uma porta LAN a um <b>switch de 5 ou 8 portas</b>, onde ficam o PC (.10) e o Arduino (.100 a .107). O roteador tem só <b>2 portas LAN</b>, por isso o switch. A porta WAN só vai à Internet no módulo 4. Configuração passo a passo em <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="ferr">Ferramentas</button>.</div></div>';
+  var h = '<div class="card"><h2>Bem-vindo ao laboratório</h2><p>Estes 8 módulos transformam o <b>Arduino Uno + Ethernet Shield</b> em um host de rede para estudar protocolos, monitoramento, IoT e segurança da informação. Cada módulo começa com a montagem do Uno e a prática em sala e segue com passo a passo com pontos de verificação, esquema de ligação, código comentado, testes, caderno, ilustrações dos componentes, diagramas de sequência dos protocolos, mais de 35 questões (flashcards, V ou F, caderno e quiz de múltipla escolha) e dois problemas PBL.</p><div class="info"><b>Primeira vez com protoboard, IDE ou Wireshark?</b> Abra o guia <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="guia">Antes de começar</button>: segurança, protoboard, resistor, IDE, IP fixo, Wireshark e método para achar erros.</div><div class="info"><b>Nunca usou Arduino?</b> Comece pelo <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="basico">Arduino Básico</button>: 6 aulas guiadas (LED, botão, Monitor Serial, potenciômetro, buzzer e LM35) antes dos módulos de rede.</div><div class="warn">O Uno R3 <b>não</b> tem rede nativa: usamos o Ethernet Shield (W5100/W5500). Alternativas: Arduino Uno R4 WiFi (biblioteca WiFiS3) ou ESP32 — a lógica dos módulos se mantém, mas a biblioteca de rede muda.</div><div class="info"><b>Rede de cada bancada:</b> o roteador <b>TP-Link TL-WR829N</b> (192.168.50.1) liga uma porta LAN a um <b>switch de 5 ou 8 portas</b>, onde ficam o PC (.10) e o Arduino (.100 a .107). O roteador tem só <b>2 portas LAN</b>, por isso o switch. A porta WAN só vai à Internet no módulo 4. Configuração passo a passo em <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="ferr">Ferramentas</button>.</div></div>';
   h += '<div class="card"><h3>Mapa da rede do laboratório (clique nos nós)</h3><svg viewBox="0 0 720 360" id="map" role="img" aria-label="Topologia do laboratório">';
   NODES.forEach(function(n){ if (n.id !== "sw") h += '<line x1="'+(n.x+((n.id==="pc"||n.id==="rt")?40:35))+'" y1="'+(n.y+((n.id==="pc"||n.id==="rt")?44:0))+'" x2="400" y2="150" stroke="currentColor" opacity=".35" stroke-width="2"/>'; });
   NODES.forEach(function(n){
@@ -2337,6 +2628,7 @@ function render(){
   else if (CUR === "mapa") renderMapa();
   else if (CUR === "folhas") renderFolhas();
   else if (CUR === "casa") renderCasa();
+  else if (CUR === "basico") renderBasico();
   else if (CUR === "integ") renderInteg();
   else renderModule(MODS.filter(function(m){return m.id===CUR;})[0]);
 }
@@ -2393,8 +2685,419 @@ document.addEventListener("input", function(e){
     if (b) b.disabled = el.value.length < (b.hasAttribute("data-hint") ? 30 : 15);
   }
 });
+/* ===== ARDUINO BÁSICO (nivelamento antes dos módulos de rede) ===== */
+FIGS.pot = {t:"Potenciômetro 10 kΩ", d:"Resistor variável de 3 pernas. As pontas vão ao 5V e ao GND; a perna do meio (cursor) entrega uma tensão de 0 a 5 V conforme o giro e vai ao A0.",
+ s:'<circle cx="100" cy="62" r="46" fill="#1d4ed8"/><circle cx="100" cy="62" r="30" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><line x1="100" y1="62" x2="100" y2="38" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><rect x="62" y="104" width="6" height="18" fill="#cbd5e1"/><rect x="97" y="104" width="6" height="18" fill="#cbd5e1"/><rect x="132" y="104" width="6" height="18" fill="#cbd5e1"/><text x="65" y="100" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">5V</text><text x="100" y="100" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">A0</text><text x="135" y="100" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">GND</text>'};
+
+function bP(t, d, sub, v, err, cod){ var o = {t:t, d:d, v:v}; if (sub) o.sub = sub; if (err) o.err = err; if (cod) o.cod = cod; return o; }
+
+var BAS = [
+{
+ id:"b1", n:"B1", bas:1, h:2, nome:"Conhecendo o Arduino e piscando o primeiro LED", curto:"Primeiro LED",
+ tema:"Saída digital, setup() e loop()",
+ resumo:"Conheça a placa, escolha a placa e a porta na IDE e faça um LED piscar: primeiro o LED que já vem na placa e depois um LED externo na protoboard.",
+ obj:["Identificar na placa os pinos digitais, os analógicos, o 5V, o GND e a porta USB","Explicar o que fazem setup() e loop()","Controlar uma saída digital com pinMode, digitalWrite e delay","Montar um LED com resistor na protoboard sem queimar nada"],
+ mat:["Arduino Uno R3 e cabo USB-B","PC com Arduino IDE 2.x (veja a página Ferramentas)","Protoboard e 3 jumpers (laranja, preto e preto)","1 LED de 5 mm e 1 resistor de 220 Ω (vermelho, vermelho, marrom)"],
+ wiring:[{c:"LED, perna longa (+)",p:"D6",n:"passa antes pelo resistor de 220 Ω"},{c:"LED, perna curta (−)",p:"GND",n:"jumper preto até o trilho azul (−), que vai ao GND"}],
+ passos:[
+  bP("Conhecer a placa","Antes de ligar qualquer coisa, reconheça as partes do Uno. Segure a placa pelas bordas.",
+   ["Encontre o conector USB quadrado: por ele chegam a energia e o programa.","Na fileira de cima, ache os pinos digitais de 0 a 13 e, ao lado do 13, um pino GND.","Na fileira de baixo, ache 5V, 3,3V, GND e os pinos analógicos A0 a A5.","Ache o botão RESET e o pequeno LED marcado com L, ligado ao pino 13."],
+   "Você aponta, sem olhar a legenda, o pino 13, o A0, o 5V e o GND."),
+  bP("Abrir a IDE e escolher placa e porta","A IDE precisa saber qual placa e qual porta USB usar.",
+   ["Conecte o Uno ao PC com o cabo USB. O LED ON da placa acende.","Abra a Arduino IDE 2.x.","No seletor no topo da janela, escolha <b>Arduino Uno</b> e a porta que aparece com esse nome (COM3, COM4 ou /dev/ttyACM0).","Se nenhuma porta aparece, troque o cabo (alguns cabos só carregam) e teste outra entrada USB."],
+   "O topo da IDE mostra Arduino Uno e uma porta.",
+   [["Nenhuma porta aparece","Cabo só de carga ou driver ausente. Troque o cabo. No Linux, adicione o usuário ao grupo dialout e saia e entre de novo na sessão."],["A IDE pede para instalar a placa","Aceite: ela baixa o pacote Arduino AVR Boards, que inclui o Uno."]]),
+  bP("Carregar o Blink","O Blink é o “Olá, mundo” do Arduino: faz o LED da placa piscar.",
+   ["Copie o código abaixo e cole na IDE, apagando o que estava lá.","Clique na seta → (Carregar) e espere aparecer <i>Done uploading</i>.","Observe o LED L piscando: 1 s aceso e 1 s apagado."],
+   "O LED L da placa pisca uma vez por segundo.",
+   [["Erro avrdude: stk500_getsync()","Placa ou porta errada no seletor, ou outro programa usando a porta. Confira o seletor e feche o Monitor Serial."]], "c-b1a"),
+  bP("Entender o código e mexer nele","Leia linha por linha e mude os números para ver o efeito.",
+   ["<code>pinMode(LED_BUILTIN, OUTPUT)</code> diz que o pino será uma saída.","<code>digitalWrite(..., HIGH)</code> coloca 5 V no pino; <code>LOW</code> coloca 0 V.","<code>delay(1000)</code> espera 1000 milissegundos, ou seja, 1 segundo.","Troque os dois delay para 200, carregue de novo e conte as piscadas em 5 segundos."],
+   "Com delay(200) o LED pisca mais rápido: cerca de 12 piscadas em 5 s."),
+  bP("Montar o LED externo (USB desconectado)","Agora use a protoboard. Desconecte o cabo USB antes de montar.",
+   ["Encaixe o resistor de 220 Ω com uma perna no furo B5 e a outra no furo B9.","Encaixe o LED com a perna longa (+) no furo C9 e a curta (−) no furo C10.","Jumper laranja do pino D6 do Arduino até o furo A5.","Jumper preto do furo A10 ao trilho azul (−) e outro jumper preto do pino GND do Arduino ao trilho azul."],
+   "Um colega confere a montagem com o esquema e com a Montagem virtual. Só depois ligue o USB.",
+   [["LED não acende depois","Veja o passo seguinte e a aba Erros comuns."]]),
+  bP("Carregar o pisca-pisca no pino 6","O código é quase o mesmo do Blink, mas agora o LED é o externo, no pino 6.",
+   ["Copie o código, carregue e observe o LED da protoboard.","Mude <code>const int LED = 6;</code> para 7, sem mexer na fiação, e carregue: nada pisca. Por quê?","Volte para 6 e carregue de novo."],
+   "O LED externo pisca no ritmo do código.",
+   [["LED não acende","LED invertido (perna longa no lado do GND), resistor ou jumper em coluna errada, ou GND sem ligar."],["LED muito fraco","Resistor de valor alto. Confira as faixas: vermelho, vermelho, marrom = 220 Ω."]], "c-b1"),
+  bP("Registrar no caderno","Fixe o que aprendeu antes de passar para a próxima aula.",
+   ["Desenhe a montagem do LED no caderno, com o pino, o resistor e o GND.","Anote quantos milissegundos o LED fica aceso e apagado no seu código.","Faça a Montagem virtual até aparecer o ✓ e responda a aba Caderno."],
+   "Desenho e anotações no caderno; Montagem virtual com ✓.")
+ ],
+ codes:[{t:"Blink com o LED da placa",id:"c-b1a",lang:"Arduino C++"},{t:"Pisca-pisca com LED externo no pino 6",id:"c-b1",lang:"Arduino C++"}],
+ erros:[["O LED externo não acende","Confira a polaridade (perna longa do lado do resistor), as colunas do resistor e do LED, e se o GND chega ao trilho azul."],["O LED L da placa não pisca","Placa ou porta erradas na IDE, ou o código não foi carregado: espere Done uploading."],["LED muito quente ou resistor esquentando","Desligue o USB. Provável curto-circuito: ache o fio que liga o 5V ao GND ou o pino ao GND sem resistor."]],
+ desafio:"Faça o LED piscar o sinal SOS em código Morse: três piscadas curtas, três longas e três curtas. Dica: use um for para repetir cada grupo.",
+ flash:[
+  ["O que fazem setup() e loop()?","setup() roda uma vez, ao ligar ou resetar, para configurar. loop() repete para sempre."],
+  ["Para que serve pinMode(pino, OUTPUT)?","Configura o pino como saída: o Arduino passa a mandar tensão (5 V ou 0 V) ao componente."],
+  ["Por que o LED precisa de resistor?","O resistor limita a corrente. Sem ele o LED recebe corrente demais e queima, e o pino do Arduino pode se danificar."],
+  ["Como saber qual perna do LED é a positiva?","A perna longa é o anodo (+). A curta é o catodo (−), do lado do chanfro na borda do LED."],
+  ["O que significam HIGH e LOW?","HIGH é 5 V no pino (nível alto). LOW é 0 V (nível baixo)."]],
+ vf:[
+  ["delay(500) faz o Arduino esperar 500 segundos.",false,"Falso. delay recebe milissegundos: 500 ms são 0,5 s."],
+  ["O LED ligado ao pino 13 já vem soldado na placa Uno.",true,"Verdadeiro. É o LED marcado com L, usado no exemplo Blink (LED_BUILTIN)."],
+  ["Pode-se ligar um LED direto entre o pino e o GND, sem resistor, porque o Arduino é de baixa tensão.",false,"Falso. Sem resistor a corrente passa do limite do LED e do pino (cerca de 20 mA). Use sempre o resistor."],
+  ["A montagem na protoboard deve ser feita com o cabo USB conectado, para testar logo.",false,"Falso. Monte com o USB desconectado e só ligue depois de conferir. Isso evita curto-circuito com a placa energizada."]],
+ cad:[
+  ["Explique, passo a passo, o que acontece em cada volta do loop() do Blink.","1) digitalWrite HIGH acende o LED; 2) delay espera; 3) digitalWrite LOW apaga; 4) delay espera; 5) o loop volta ao início."],
+  ["Se o LED externo não acender, liste três causas possíveis em ordem de verificação.","1) LED invertido; 2) resistor ou jumper em coluna errada, sem contato; 3) GND sem ligar, ou pino diferente do usado no código."],
+  ["Calcule a corrente aproximada com pino a 5 V, LED vermelho com queda de 2 V e resistor de 220 Ω.","I = (5 − 2) / 220 ≈ 0,0136 A, ou seja, cerca de 14 mA, abaixo do limite de 20 mA."]],
+ mcq:[
+  ["Qual comando configura o pino 6 como saída?",["pinMode(6, OUTPUT);","digitalRead(6);","analogWrite(6);","delay(6);"],0,"pinMode define o modo do pino e OUTPUT significa saída."],
+  ["Quanto dura o ciclo completo se o LED fica 300 ms aceso e 700 ms apagado?",["0,3 s","0,7 s","1 s","10 s"],2,"300 + 700 = 1000 ms, ou seja, 1 s."],
+  ["Qual resistor tem as faixas vermelho, vermelho e marrom?",["22 Ω","220 Ω","2,2 kΩ","22 kΩ"],1,"Vermelho (2), vermelho (2) e marrom (multiplica por 10) dão 220 Ω."],
+  ["O que acontece se a perna longa do LED for ligada ao GND e a curta ao resistor?",["Acende mais forte","Queima o Arduino","Não acende, porque o LED está invertido","Pisca mais rápido"],2,"O LED só conduz no sentido anodo para catodo. Invertido, fica apagado, em geral sem dano."]],
+ pbls:[{c:"Você montou o LED no D6 e carregou o código, mas o LED não pisca. O LED L da placa pisca normalmente com o Blink. Levante hipóteses e diga como testar cada uma.",d:["O pino do código é o mesmo da fiação?","O LED está na polaridade correta?","Resistor e LED estão em colunas que realmente se conectam?","O GND do circuito chega ao GND do Arduino?","Troque o LED por outro para descartar defeito."]}],
+ fig:["uno","led"]
+},
+{
+ id:"b2", n:"B2", bas:1, h:2, nome:"Botão e decisões com if/else", curto:"Botão",
+ tema:"Entrada digital, INPUT_PULLUP, if/else",
+ resumo:"Leia um botão com INPUT_PULLUP e use if/else para acender o LED só enquanto ele estiver apertado. Depois faça o botão alternar o LED e trate o repique dos contatos.",
+ obj:["Ler uma entrada digital com digitalRead","Explicar INPUT_PULLUP e por que apertado significa LOW","Usar if/else para tomar decisões","Reconhecer o repique (bounce) do botão e tratá-lo"],
+ mat:["Montagem da aula B1 (LED no D6)","1 botão tátil de 4 pernas","2 jumpers (azul e preto)"],
+ wiring:[{c:"Botão, um lado",p:"D3",n:"jumper azul na coluna da perna"},{c:"Botão, outro lado",p:"GND",n:"jumper preto até o trilho azul"},{c:"LED + resistor",p:"D6",n:"como na aula B1"}],
+ passos:[
+  bP("Entender o botão de 4 pernas","O botão tem 4 pernas, ligadas duas a duas por dentro. Ao apertar, os dois pares se encostam.",
+   ["As duas pernas de um mesmo lado do botão já estão ligadas entre si, mesmo solto.","Encaixe o botão atravessando o canal central da protoboard: duas pernas em cima e duas embaixo.","Se ele for encaixado girado 90°, os pares ficam sempre ligados e o botão parece não funcionar."],
+   "O botão encaixa firme e atravessa o canal central."),
+  bP("Ligar o botão (USB desconectado)","Mantenha a montagem do LED da aula B1 no D6 e acrescente o botão.",
+   ["Posicione o botão nas colunas 18 e 20, atravessando o canal (pernas em E18, E20, F18 e F20).","Jumper azul do pino D3 ao furo A18.","Jumper preto do furo J20 ao trilho azul (−).","Confira com o esquema e com a Montagem virtual."],
+   "Montagem conferida por um colega e pela Montagem virtual."),
+  bP("Carregar: LED acende enquanto aperta","O programa lê o botão o tempo todo e liga ou desliga o LED conforme o resultado.",
+   ["Copie o código, carregue e aperte o botão.","O LED deve acender só enquanto o botão está apertado.","Solte: o LED apaga."],
+   "O LED acompanha o botão.",
+   [["LED sempre aceso ou sempre apagado","Botão girado 90°, ou D3 sem jumper."],["LED acende sem ninguém apertar","Falta o INPUT_PULLUP no setup: o pino fica solto e lê valores aleatórios."]], "c-b2"),
+  bP("Entender o INPUT_PULLUP","Por que apertado vira LOW? A resposta está em um resistor que fica dentro do Arduino.",
+   ["Com INPUT_PULLUP, um resistor interno (de 20 a 50 kΩ) liga o pino ao 5 V.","Botão solto: o pino é puxado ao 5 V e lê HIGH.","Botão apertado: o pino é ligado ao GND e lê LOW.","Por isso o código testa <code>== LOW</code> para detectar o aperto: a lógica é invertida."],
+   "Você explica em voz alta por que apertado é LOW."),
+  bP("Fazer o botão alternar o LED","Agora cada aperto liga ou desliga o LED, como um interruptor.",
+   ["Carregue o segundo código.","Aperte uma vez: o LED acende. Aperte de novo: apaga.","Apague a linha <code>delay(50);</code> do código, carregue e aperte várias vezes: às vezes o LED “falha”. Isso é o repique.","Recoloque o delay(50) e confirme que voltou a funcionar."],
+   "Cada aperto alterna o LED uma única vez.",
+   [["Alterna duas vezes por aperto","Repique dos contatos. Mantenha o delay de 30 a 50 ms depois de detectar o aperto."]], "c-b2b"),
+  bP("Registrar no caderno","Registre a lógica do botão com suas palavras.",
+   ["Monte no caderno a tabela: botão solto ou apertado, valor lido em D3 e estado do LED.","Faça a Montagem virtual até aparecer o ✓ e responda a aba Caderno."],
+   "Tabela escrita e Montagem virtual com ✓.")
+ ],
+ codes:[{t:"LED acende enquanto o botão está apertado",id:"c-b2",lang:"Arduino C++"},{t:"Cada aperto alterna o LED",id:"c-b2b",lang:"Arduino C++"}],
+ erros:[["O botão não responde","Gire-o 90°, confira D3 e GND e o INPUT_PULLUP no setup."],["A leitura oscila sozinha","Jumper solto ou botão mal encaixado. Pressione e troque o jumper."],["O LED alterna duas ou três vezes por aperto","Repique. Use o delay de 50 ms e espere o botão ser solto."]],
+ desafio:"Faça o LED piscar (100 ms aceso e 100 ms apagado) somente enquanto o botão estiver apertado. Qual estrutura você vai colocar dentro do if?",
+ flash:[
+  ["O que faz INPUT_PULLUP?","Liga um resistor interno entre o pino e o 5 V. O pino lê HIGH solto e LOW quando o botão o liga ao GND."],
+  ["Por que um pino de entrada não pode ficar “solto” (flutuando)?","Sem referência de tensão ele capta ruído e lê valores aleatórios. O pull-up fixa um nível."],
+  ["Qual a diferença entre = e == em C++?","= atribui um valor; == compara dois valores. Dentro do if usamos ==."],
+  ["O que é repique (bounce)?","Os contatos do botão vibram por alguns milissegundos e geram várias leituras falsas de um único aperto."],
+  ["Como funciona if (condição) { ... } else { ... }?","Se a condição é verdadeira, executa o primeiro bloco. Senão, executa o bloco do else."]],
+ vf:[
+  ["Com INPUT_PULLUP, o botão apertado é lido como LOW.",true,"Verdadeiro. O botão liga o pino ao GND, então a leitura vai a LOW."],
+  ["digitalRead retorna números de 0 a 1023.",false,"Falso. digitalRead retorna só HIGH ou LOW. Quem retorna 0 a 1023 é analogRead."],
+  ["Deixar um pino de entrada sem pull-up nem pull-down pode causar leituras aleatórias.",true,"Verdadeiro. O pino flutua e capta ruído do ambiente."],
+  ["O delay(50) após detectar o aperto ajuda a evitar o repique.",true,"Verdadeiro. Ele ignora as vibrações dos contatos nos primeiros milissegundos."]],
+ cad:[
+  ["Monte a tabela: botão solto ou apertado, valor lido em D3 e estado do LED no primeiro programa.","Solto: HIGH e LED apagado. Apertado: LOW e LED aceso."],
+  ["Por que o código usa == LOW e não == HIGH para detectar o aperto?","Com INPUT_PULLUP a lógica é invertida: apertado liga o pino ao GND e a leitura é LOW."],
+  ["Explique, com o exemplo do botão, por que um delay muito longo pode deixar o programa “surdo”.","Durante um delay longo o Arduino não lê o botão, e os apertos feitos nesse tempo são perdidos."]],
+ mcq:[
+  ["Qual linha prepara o pino 3 como entrada com resistor interno?",["pinMode(3, OUTPUT);","pinMode(3, INPUT_PULLUP);","digitalWrite(3, LOW);","analogRead(3);"],1,"INPUT_PULLUP configura a entrada e liga o resistor interno ao 5 V."],
+  ["Com o botão solto e INPUT_PULLUP, o que digitalRead retorna?",["LOW","HIGH","Um número de 0 a 1023","Um erro"],1,"O resistor puxa o pino para 5 V, então a leitura é HIGH."],
+  ["Qual problema o delay(50) ajuda a resolver?",["Falta de energia","Repique do botão","Falta de memória","Polaridade do LED"],1,"O repique, que gera várias leituras para um aperto."],
+  ["Qual condição detecta o botão apertado neste circuito?",["digitalRead(3) == HIGH","digitalRead(3) == LOW","digitalRead(3) = LOW","digitalWrite(3) == LOW"],1,"Com pull-up, apertado é LOW, e a comparação usa dois sinais de igual."]],
+ pbls:[{c:"O LED acende sozinho, sem ninguém apertar, e às vezes apaga. O código usa pinMode(3, INPUT) no lugar de INPUT_PULLUP. Explique o que acontece e como corrigir.",d:["O pino está flutuando?","O que o resistor de pull-up faz?","Troque INPUT por INPUT_PULLUP e teste.","Na aula B3 você poderá ver a leitura bruta no Monitor Serial."]}],
+ fig:["button","led"]
+},
+{
+ id:"b3", n:"B3", bas:1, h:2, nome:"Monitor Serial, variáveis e laços", curto:"Monitor Serial",
+ tema:"Serial, int, for, depuração",
+ resumo:"Faça o Arduino “falar” com o computador pelo Monitor Serial, use variáveis e laços e conte quantas vezes o botão foi apertado.",
+ obj:["Usar Serial.begin e Serial.println para ver valores","Declarar e usar variáveis e constantes","Usar o laço for e o operador % (resto da divisão)","Depurar um programa lendo o Monitor Serial"],
+ mat:["Montagem da aula B2 (LED no D6 e botão no D3)","Cabo USB"],
+ wiring:[{c:"LED + resistor",p:"D6",n:"mesma montagem da aula B2"},{c:"Botão",p:"D3 e GND",n:"mesma montagem da aula B2; nada de novo para ligar"}],
+ passos:[
+  bP("Abrir o Monitor Serial","O Monitor Serial é a janela em que o Arduino escreve mensagens para você, pelo mesmo cabo USB.",
+   ["Carregue o código “Olá, Serial”.","Abra o Monitor Serial: ícone da lupa no canto superior direito ou Ctrl+Shift+M.","Na parte de baixo do monitor, ajuste a velocidade para <b>9600 baud</b>, igual ao Serial.begin(9600).","Observe uma mensagem nova por segundo."],
+   "Aparece “Ola, Serial! contagem = 0”, depois 1, 2, 3...",
+   [["Símbolos estranhos","A velocidade do monitor é diferente da do Serial.begin. Ajuste para 9600."],["Nada aparece","Porta errada no seletor ou monitor em pausa. Confira a porta e role até o fim."]], "c-b3a"),
+  bP("Variáveis e constantes","Variável é um espaço de memória com nome.",
+   ["<code>int contagem = 0;</code> guarda um número inteiro (de −32768 a 32767 no Uno).","<code>contagem++</code> soma 1 ao valor.","Troque o texto da mensagem e o tempo do delay e veja o efeito.","<code>const int LED = 6;</code> é uma constante: não muda, e o compilador impede alterações."],
+   "Você muda a mensagem e o tempo e vê o resultado no monitor."),
+  bP("Contar os apertos do botão","Agora o programa conta quantas vezes você apertou e mostra no monitor.",
+   ["Carregue o código contador.","Aperte o botão 5 vezes e confira o monitor.","Segure o botão apertado por 2 segundos: a contagem sobe uma vez ou várias? Por quê?"],
+   "A contagem sobe 1 a cada aperto.",
+   [["A contagem sobe 2 ou 3 de uma vez","Repique do botão. Mantenha o delay(50) e o while que espera soltar."]], "c-b3"),
+  bP("Entender o for e o resto da divisão","O programa pisca o LED 3 vezes a cada 5 apertos.",
+   ["<code>apertos % 5 == 0</code> é verdadeiro quando o resto da divisão por 5 é zero: 5, 10, 15...","<code>for (int i = 0; i &lt; 3; i++)</code> repete o bloco com i valendo 0, 1 e 2: três vezes.","Mude o 5 para 3 e o 3 para 6 e teste de novo."],
+   "O LED pisca no número de apertos e vezes que você escolheu."),
+  bP("Depurar com o Monitor Serial","Quando algo não funciona, mostre o valor no monitor para ver o que o programa está lendo.",
+   ["Acrescente no começo do loop: <code>Serial.println(digitalRead(BOTAO));</code>","Aperte e solte: você deve ver 1 (solto) e 0 (apertado) em sequência.","Retire a linha depois do teste, para o monitor não ficar poluído."],
+   "Você vê 1 e 0 alternando com o botão e entende o INPUT_PULLUP na prática."),
+  bP("Registrar no caderno","Anote o que aprendeu.",
+   ["Escreva no caderno o que cada linha do código do contador faz.","Faça a Montagem virtual até aparecer o ✓ e responda a aba Caderno."],
+   "Explicação linha a linha escrita e Montagem virtual com ✓.")
+ ],
+ codes:[{t:"Olá, Serial (contagem no monitor)",id:"c-b3a",lang:"Arduino C++"},{t:"Contador de apertos com for",id:"c-b3",lang:"Arduino C++"}],
+ erros:[["O monitor mostra símbolos estranhos","Velocidade diferente. Ajuste o monitor para 9600 baud."],["O upload falha com o monitor aberto","Em alguns computadores, feche o monitor antes de carregar de novo."],["A contagem sobe sozinha","Botão mal encaixado ou D3 solto."]],
+ desafio:"Faça o programa mostrar no monitor “Apertos pares” ou “Apertos ímpares” a cada aperto. Dica: use apertos % 2.",
+ flash:[
+  ["O que é Serial.begin(9600)?","Inicia a comunicação serial a 9600 bits por segundo. O Monitor Serial precisa estar na mesma velocidade."],
+  ["Qual a diferença entre Serial.print e Serial.println?","println escreve e pula para a linha seguinte. print continua na mesma linha."],
+  ["O que é uma variável?","Um espaço de memória com nome que guarda um valor que pode mudar durante o programa."],
+  ["Qual a diferença entre int e const int?","int pode mudar. const int é constante: o valor fica fixo e o compilador impede alterações."],
+  ["Como funciona for (int i = 0; i < 3; i++) { ... }?","Começa com i = 0, repete o bloco enquanto i < 3 e soma 1 a i ao fim de cada volta: executa 3 vezes."]],
+ vf:[
+  ["O Monitor Serial usa o mesmo cabo USB do upload do programa.",true,"Verdadeiro. O Uno conversa com o PC pela porta USB (serial)."],
+  ["contagem++ é o mesmo que contagem = contagem + 1.",true,"Verdadeiro. O operador ++ soma 1 à variável."],
+  ["Se o Serial.begin é 9600 e o monitor está em 115200, o texto aparece normal.",false,"Falso. As velocidades precisam ser iguais, senão aparecem símbolos estranhos."],
+  ["Um for (i = 0; i < 5; i++) executa o bloco 6 vezes.",false,"Falso. O i vale 0, 1, 2, 3 e 4: são 5 execuções."]],
+ cad:[
+  ["Escreva um for que pisca o LED 4 vezes (use LED, HIGH, LOW e delay).","for (int i = 0; i < 4; i++) { digitalWrite(LED, HIGH); delay(200); digitalWrite(LED, LOW); delay(200); }"],
+  ["Por que o código espera o botão ser solto antes de continuar?","Para contar um único aperto. Sem a espera, enquanto o botão estivesse apertado o loop contaria várias vezes."],
+  ["Como o Monitor Serial ajuda a encontrar um erro?","Imprimindo valores e mensagens em pontos do código, você vê o que o programa lê e qual caminho do if ele seguiu."]],
+ mcq:[
+  ["Qual comando mostra o valor da variável contagem e pula a linha?",["Serial.begin(contagem);","Serial.println(contagem);","print(contagem);","Serial.read(contagem);"],1,"Serial.println escreve o valor e pula a linha."],
+  ["Quantas vezes o for (int i = 1; i <= 3; i++) executa?",["2","3","4","Infinitas"],1,"O i vale 1, 2 e 3: três vezes."],
+  ["O monitor mostra símbolos estranhos. Qual a causa mais provável?",["LED queimado","Velocidade (baud) do monitor diferente da do código","Falta de resistor","Cabo USB curto"],1,"Baud diferente entre o monitor e o Serial.begin."],
+  ["Qual tipo é adequado para guardar o número de apertos?",["int","void","delay","setup"],0,"int guarda números inteiros."]],
+ pbls:[{c:"O contador sobe de 2 em 2 a cada aperto. Levante hipóteses e diga como o Monitor Serial ajuda a investigar.",d:["Pode ser repique do botão?","O código espera soltar o botão antes de continuar?","Existe um delay(50) depois de detectar o aperto?","Imprima a leitura bruta do botão para ver os valores.","Teste com outro botão ou outro jumper."]}],
+ fig:["uno","button"]
+},
+{
+ id:"b4", n:"B4", bas:1, h:2, nome:"Potenciômetro e brilho com PWM", curto:"Potenciômetro",
+ tema:"Entrada analógica, map(), PWM",
+ resumo:"Leia uma entrada analógica com um potenciômetro, veja os valores no Monitor Serial e controle o brilho do LED com PWM.",
+ obj:["Diferenciar sinal digital de sinal analógico","Ler valores de 0 a 1023 com analogRead e convertê-los com map()","Controlar o brilho de um LED com analogWrite (PWM)","Identificar os pinos com PWM (marcados com ~)"],
+ mat:["Montagem da aula B1 (LED no D6)","1 potenciômetro de 10 kΩ","3 jumpers (vermelho, preto e verde)"],
+ wiring:[{c:"Potenciômetro, perna 1",p:"5V",n:"jumper vermelho via trilho +"},{c:"Potenciômetro, perna do meio",p:"A0",n:"jumper verde (cursor)"},{c:"Potenciômetro, perna 3",p:"GND",n:"jumper preto via trilho −"},{c:"LED + resistor",p:"D6",n:"como na aula B1; o D6 tem PWM (~)"}],
+ passos:[
+  bP("Entender o potenciômetro","Ele é um resistor que muda de valor quando você gira o botão.",
+   ["Tem 3 pernas: as duas pontas e o cursor, que é a perna do meio.","As pontas vão ao 5V e ao GND. O cursor entrega uma tensão entre 0 V e 5 V, conforme o giro.","O giro total é de cerca de 270°."],
+   "Você explica o papel de cada perna."),
+  bP("Montar (USB desconectado)","Mantenha o LED da aula B1 no D6. Os botões da aula B2 podem ficar ou ser retirados.",
+   ["Encaixe as três pernas do potenciômetro nos furos A5, A6 e A7.","Jumper vermelho do pino 5V do Arduino ao trilho vermelho (+), e outro jumper vermelho do trilho + ao furo B5.","Jumper preto do furo B7 ao trilho azul (−). O trilho − já vai ao GND, como na aula B1.","Jumper verde do furo B6 ao pino A0."],
+   "Montagem conferida por um colega e pela Montagem virtual."),
+  bP("Ler o valor no Monitor Serial","Antes de acender o LED, veja o número que o Arduino lê.",
+   ["Carregue o código de leitura e abra o Monitor Serial a 9600 baud.","Gire o potenciômetro até o fim para cada lado e anote o menor e o maior valor.","Os valores esperados ficam perto de 0 e perto de 1023."],
+   "Os valores variam de cerca de 0 a cerca de 1023 com o giro.",
+   [["Valor fixo em 0 ou 1023","Perna do meio fora do A0, ou perna de ponta sem 5V ou GND."],["Valores oscilando muito","Jumper mal encaixado. Troque o fio e pressione bem."]], "c-b4a"),
+  bP("Controlar o brilho do LED","Agora o valor lido vira o brilho.",
+   ["Carregue o código com map() e analogWrite.","Gire o potenciômetro: o LED deve ir de apagado a brilho máximo, suavemente.","Veja no monitor o valor lido (0 a 1023) e o brilho (0 a 255)."],
+   "O brilho do LED acompanha o giro.",
+   [["O LED não varia","O LED precisa estar em um pino com PWM (D6) e o código usa o mesmo pino."]], "c-b4"),
+  bP("Entender o PWM","analogWrite não gera uma tensão intermediária de verdade: é uma ilusão feita com pulsos.",
+   ["analogWrite aceita valores de 0 a 255: 0 é sempre apagado, 255 é sempre aceso e 127 é cerca de metade.","O Arduino liga e desliga o pino muito rápido (cerca de 490 ou 980 vezes por segundo) e o olho vê um brilho médio.","Só os pinos marcados com ~ (3, 5, 6, 9, 10 e 11) fazem PWM.","Passe o LED do pino 6 para o 7, na fiação e no código: o LED só liga ou desliga."],
+   "Você explica por que o D6 serve para PWM e o D7 não."),
+  bP("Registrar no caderno","Anote o que você mediu.",
+   ["Anote os valores mínimo e máximo lidos no seu potenciômetro.","Faça a Montagem virtual até aparecer o ✓ e responda a aba Caderno."],
+   "Valores anotados e Montagem virtual com ✓.")
+ ],
+ codes:[{t:"Lê o potenciômetro e mostra no monitor",id:"c-b4a",lang:"Arduino C++"},{t:"Potenciômetro controla o brilho (PWM)",id:"c-b4",lang:"Arduino C++"}],
+ erros:[["O valor fica em 0 ou em 1023","A perna do meio não está no A0, ou uma ponta está solta."],["O LED só liga e desliga","Pino sem PWM. Use 3, 5, 6, 9, 10 ou 11."],["O sentido do giro está invertido","As pontas (5V e GND) estão trocadas. Não queima, mas inverta os dois jumpers."]],
+ desafio:"Use o valor do potenciômetro para controlar a velocidade do pisca-pisca: de 100 ms (girado ao máximo) a 1000 ms (girado ao mínimo). Dica: map() com a faixa de saída ao contrário.",
+ flash:[
+  ["Qual a diferença entre sinal digital e analógico?","Digital tem só dois níveis (HIGH e LOW). Analógico varia continuamente, como a tensão de 0 a 5 V do cursor."],
+  ["Qual a faixa de analogRead no Uno?","0 a 1023, de um conversor de 10 bits, que corresponde a 0 V a 5 V."],
+  ["O que faz map(valor, 0, 1023, 0, 255)?","Converte proporcionalmente um valor da faixa 0–1023 para a faixa 0–255."],
+  ["O que é PWM?","Modulação por largura de pulso: o pino liga e desliga muito rápido e a proporção de tempo ligado define a potência média, como o brilho."],
+  ["Quais pinos do Uno têm PWM?","3, 5, 6, 9, 10 e 11, marcados com ~ na placa."]],
+ vf:[
+  ["analogWrite(6, 255) deixa o pino 6 sempre em 5 V.",true,"Verdadeiro. 255 é o ciclo de trabalho máximo (100%)."],
+  ["analogRead pode ser usado em qualquer pino digital.",false,"Falso. Só os pinos analógicos A0 a A5 leem com analogRead."],
+  ["Um potenciômetro com as pontas em 5 V e GND entrega no cursor uma tensão entre 0 V e 5 V.",true,"Verdadeiro. O cursor funciona como um divisor de tensão ajustável."],
+  ["analogWrite gera uma tensão analógica verdadeira no pino.",false,"Falso. Gera PWM, pulsos rápidos. O olho percebe brilho médio, mas o pino só assume 0 V ou 5 V."]],
+ cad:[
+  ["Se analogRead retornou 512, qual a tensão aproximada no A0?","512 / 1023 × 5 V ≈ 2,5 V."],
+  ["Qual valor de analogWrite equivale a 25% do brilho máximo?","25% de 255 é cerca de 64."],
+  ["Explique por que o LED parece “meio aceso” com PWM de 50%.","O pino liga e desliga centenas de vezes por segundo, ficando ligado metade do tempo. O olho não percebe o pisca e vê um brilho médio."]],
+ mcq:[
+  ["Qual comando lê o potenciômetro ligado ao A0?",["digitalRead(A0);","analogRead(A0);","analogWrite(A0);","pinMode(A0, HIGH);"],1,"analogRead lê os pinos analógicos."],
+  ["O valor 1023 lido no A0 corresponde a:",["0 V","2,5 V","5 V","10 V"],2,"É o máximo da escala, 5 V."],
+  ["O que acontece com analogWrite(7, 100) no Uno?",["Brilho baixo e suave","Funciona como PWM","O pino 7 não tem PWM: fica só ligado ou desligado","Queima o LED"],2,"Pinos sem ~ não fazem PWM. Valores abaixo de 128 resultam em LOW."],
+  ["map(512, 0, 1023, 0, 255) resulta em cerca de:",["25","127","255","512"],1,"Metade da faixa de entrada vira metade da faixa de saída."]],
+ pbls:[{c:"Ao girar o potenciômetro, o valor no monitor salta de 0 para 1023 sem passar pelos valores do meio, e o LED pisca em vez de variar suavemente. Levante hipóteses.",d:["O cursor está mesmo ligado ao A0?","Alguma perna está solta ou com mau contato?","O potenciômetro pode estar com defeito?","As pontas estão em 5V e GND?","Troque o potenciômetro e compare."]}],
+ fig:["pot","led"]
+},
+{
+ id:"b5", n:"B5", bas:1, h:2, nome:"Buzzer e sons", curto:"Buzzer",
+ tema:"tone(), vetores, campainha",
+ resumo:"Gere sons com tone(): um bipe, uma escala musical com vetor de notas e uma campainha acionada por botão.",
+ obj:["Diferenciar buzzer ativo e passivo","Gerar frequências com tone() e parar com noTone()","Usar um vetor (array) para tocar uma sequência de notas","Combinar botão e som em uma campainha"],
+ mat:["Montagem da aula B2 (botão no D3)","1 buzzer","2 jumpers (azul e preto)"],
+ wiring:[{c:"Buzzer, lado +",p:"D8",n:"jumper azul na coluna do lado marcado com +"},{c:"Buzzer, outro lado",p:"GND",n:"jumper preto até o trilho azul (−)"},{c:"Botão",p:"D3 e GND",n:"como na aula B2, nas colunas 10 e 12"}],
+ passos:[
+  bP("Buzzer ativo ou passivo?","Os dois parecem iguais, mas se comportam de forma diferente.",
+   ["Ativo: tem um circuito interno e apita um tom fixo quando recebe 5 V.","Passivo: precisa receber uma frequência, gerada com tone(), e permite várias notas.","Teste rápido: ligue o + ao 5V e o outro lado ao GND por um instante. Apitou sozinho? É ativo. Só fez um clique? É passivo."],
+   "Você anota no caderno se o seu buzzer é ativo ou passivo."),
+  bP("Montar (USB desconectado)","Mantenha o botão da aula B2 e acrescente o buzzer.",
+   ["Botão nas colunas 10 e 12, atravessando o canal (pernas em E10, E12, F10 e F12); jumper azul de D3 a A10 e jumper preto de J12 ao trilho −.","Buzzer nos furos A25 e A28, com o lado marcado + na coluna 25.","Jumper azul do pino D8 ao furo B25.","Jumper preto do furo B28 ao trilho azul (−)."],
+   "Montagem conferida por um colega e pela Montagem virtual."),
+  bP("Primeiro bipe","O tone() gera uma onda na frequência escolhida.",
+   ["Carregue o código do bipe.","<code>tone(8, 1000, 200)</code> toca 1000 Hz por 200 ms no pino 8.","Troque a frequência para 440 (nota lá), 1000 e 2000: quanto maior, mais agudo.","Com buzzer ativo, o tom não muda, só liga e desliga."],
+   "Você ouve um bipe por segundo.",
+   [["Só ouço um estalo","Buzzer invertido ou pino diferente do código. Confira o lado + no D8."],["Nada toca","A fiação do GND do buzzer, ou o buzzer queimado. Troque e teste."]], "c-b5a"),
+  bP("Tocar uma escala com vetor","Um vetor guarda uma lista de valores acessados pela posição, que começa em 0.",
+   ["Carregue o código da escala.","<code>notas[0]</code> vale 262 (dó), <code>notas[1]</code> vale 294 (ré), e assim por diante.","Mude a ordem dos números e ouça outra melodia.","Troque 300 por 150 no tone e 350 por 200 no delay para tocar mais rápido."],
+   "Você ouve oito notas subindo, do dó ao dó seguinte."),
+  bP("Campainha com botão","Junte o botão da aula B2 com o som.",
+   ["Carregue o código da campainha.","Aperte o botão: o buzzer toca “ding” e “dong”.","Segure o botão apertado: a campainha toca de novo ao terminar? Por quê?"],
+   "A campainha toca duas notas a cada aperto.",
+   [["Não toca ao apertar","Confira o INPUT_PULLUP e a ligação do botão em D3 e GND."]], "c-b5"),
+  bP("Registrar no caderno","Registre o que você descobriu.",
+   ["Anote as frequências usadas e quais notas elas representam.","Faça a Montagem virtual até aparecer o ✓ e responda a aba Caderno."],
+   "Frequências anotadas e Montagem virtual com ✓.")
+ ],
+ codes:[{t:"Primeiro bipe",id:"c-b5a",lang:"Arduino C++"},{t:"Escala musical com vetor",id:"c-b5b",lang:"Arduino C++"},{t:"Campainha com botão",id:"c-b5",lang:"Arduino C++"}],
+ erros:[["O buzzer não toca","Lado + no D8, GND ligado, e pino do código igual ao da fiação."],["O tom não muda","Buzzer ativo: ele só liga e desliga, e tone() não altera o tom."],["O som fica cortado","Um tone() novo interrompe o anterior. Use delay entre as notas."]],
+ desafio:"Crie um alarme de “sirene” que sobe de 400 Hz a 1000 Hz e volta. Dica: um for que soma 10 à frequência e outro que subtrai.",
+ flash:[
+  ["Qual a diferença entre buzzer ativo e passivo?","O ativo tem oscilador interno e apita um tom fixo. O passivo precisa receber uma frequência (tone) e permite várias notas."],
+  ["O que faz tone(8, 440, 500)?","Toca 440 Hz (nota lá) no pino 8 por 500 ms, sem travar o programa."],
+  ["Para que serve noTone(pino)?","Interrompe o som gerado pelo tone()."],
+  ["Frequência maior: som mais grave ou mais agudo?","Mais agudo."],
+  ["O que é um array (vetor)?","Uma lista de valores do mesmo tipo acessada pela posição: notas[0], notas[1]... A contagem começa em 0."]],
+ vf:[
+  ["tone() faz um buzzer ativo tocar várias notas diferentes.",false,"Falso. O buzzer ativo emite sempre o mesmo tom. Só o passivo muda de nota."],
+  ["O primeiro elemento de um array é o de posição 1.",false,"Falso. A contagem começa em 0."],
+  ["tone() com duração segura o programa até o som terminar.",false,"Falso. tone() retorna na hora e o som continua. Por isso usamos delay quando queremos esperar."],
+  ["O buzzer tem polaridade: o lado marcado com + vai ao pino.",true,"Verdadeiro. Invertido, ele pode não tocar."]],
+ cad:[
+  ["Qual a frequência da nota lá central e por que ela é usada como referência?","440 Hz. É usada como referência de afinação (o diapasão)."],
+  ["Escreva um trecho que toca as três primeiras notas da escala (dó, ré, mi), 400 ms cada.","tone(8,262,400); delay(450); tone(8,294,400); delay(450); tone(8,330,400); delay(450);"],
+  ["Por que a campainha usa delay depois de cada tone?","Sem o delay o loop recomeça na hora e um novo tone cortaria o som antes de ele terminar."]],
+ mcq:[
+  ["Qual comando toca 880 Hz no pino 8 por 1 segundo?",["tone(8, 880, 1000);","tone(880, 8, 1000);","noTone(8, 880);","analogWrite(8, 880);"],0,"tone(pino, frequência, duração em ms)."],
+  ["Qual frequência gera a nota mais aguda?",["262 Hz","440 Hz","523 Hz","330 Hz"],2,"Quanto maior a frequência, mais agudo."],
+  ["Em int notas[] = {262, 294, 330, 349}, notas[2] vale:",["294","330","349","262"],1,"Posições: 0 é 262, 1 é 294, 2 é 330."],
+  ["Seu buzzer apita sempre o mesmo tom, mesmo mudando a frequência no código. Provavelmente ele é:",["Passivo","Ativo","Invertido","De 3,3 V"],1,"O buzzer ativo tem oscilador interno e o tom é fixo."]],
+ pbls:[{c:"Ao carregar o código, o buzzer faz apenas um estalo curto, sem tom. Quais as causas possíveis?",d:["O buzzer é ativo ou passivo?","O lado + está no D8 e o pino do código é o 8?","A frequência está entre 100 e 5000 Hz?","Há um noTone() logo depois do tone()?","Troque o buzzer para descartar defeito."]}],
+ fig:["buzzer","button"]
+},
+{
+ id:"b6", n:"B6", bas:1, h:2, nome:"Mini projeto: sensor de temperatura LM35 com alarme", curto:"LM35 e alarme",
+ tema:"Sensor, float, média, histerese",
+ resumo:"Junte tudo: leia a temperatura com o LM35, mostre no Monitor Serial e dispare LED e buzzer quando passar de um limite, com histerese para não ficar ligando e desligando.",
+ obj:["Converter a leitura do LM35 em graus Celsius","Reduzir ruído com a média de várias leituras","Combinar sensor, LED e buzzer em um projeto","Documentar o circuito e testá-lo com critérios de sucesso"],
+ mat:["1 sensor LM35","LED + resistor de 220 Ω no D6 (montagem da aula B1)","Buzzer no D8 (montagem da aula B5)","Protoboard e cerca de 8 jumpers"],
+ wiring:[{c:"LM35, pino 1 (+Vs)",p:"5V",n:"face plana voltada para você, pino da esquerda"},{c:"LM35, pino 2 (Vout)",p:"A0",n:"10 mV por °C"},{c:"LM35, pino 3",p:"GND",n:"pino da direita"},{c:"LED + resistor",p:"D6",n:"como na aula B1"},{c:"Buzzer",p:"D8",n:"lado + em D8, outro lado em GND"}],
+ passos:[
+  bP("Conhecer o LM35","O LM35 é um sensor que transforma temperatura em tensão.",
+   ["Tem 3 pernas e parece um transistor pequeno, com um lado plano e outro arredondado.","Com a face plana voltada para você: esquerda +Vs, meio Vout e direita GND.","Cada 10 mV na saída correspondem a 1 °C. Em 25 °C a saída é 250 mV.","Se ligar ao contrário (5V no GND), ele esquenta rápido: confira duas vezes."],
+   "Você diz, sem olhar, qual perna vai ao 5V."),
+  bP("Montar (USB desconectado)","Monte o sensor e mantenha o LED e o buzzer das aulas anteriores.",
+   ["LM35 nos furos A5, A6 e A7, com a face plana para você.","Jumper vermelho de 5V ao trilho +, e outro vermelho do trilho + ao furo B5.","Jumper preto do furo B7 ao trilho −, e jumper verde do furo B6 ao pino A0.","LED com resistor como na aula B1, mas começando no furo A12 (D6 a A12, resistor B12 a B16, LED C16 e C17, fio preto de D17 ao trilho −).","Buzzer nos furos A25 e A28; jumper azul de D8 a B25 e jumper preto de B28 ao trilho −."],
+   "Montagem conferida por um colega e pela Montagem virtual. Só então ligue o USB."),
+  bP("Ler a temperatura","Veja a temperatura no monitor antes de ligar o alarme.",
+   ["Carregue o código de leitura e abra o Monitor Serial a 9600 baud.","A temperatura deve ficar plausível, entre 20 °C e 35 °C no ambiente.","Segure o sensor entre os dedos por 30 segundos: a temperatura sobe alguns graus.","O código faz a média de 10 leituras para reduzir o ruído. A fórmula é <code>T = leitura × 5,0 / 1023 × 100</code>."],
+   "A temperatura aparece no monitor e sobe quando você segura o sensor.",
+   [["Temperatura absurda (por exemplo 80 °C)","Desligue o USB: alimentação invertida. Reveja a face plana e as pernas."],["Valor sempre 0 °C","A perna do Vout não está no A0 ou o sensor não tem alimentação."]], "c-b6a"),
+  bP("Alarme com limite e histerese","O alarme liga acima de 30 °C e só desliga abaixo de 29 °C.",
+   ["Carregue o código do alarme.","Aqueça o sensor com os dedos ou com a mão em concha até passar de 30 °C: o LED acende e o buzzer toca.","Solte o sensor: o alarme só desliga quando a temperatura cair abaixo de 29 °C. Essa folga de 1 °C é a histerese.","Mude os limites para 1 °C e 2 °C acima da temperatura ambiente e teste de novo."],
+   "O alarme liga e desliga nos limites que você escolheu.",
+   [["O alarme nunca liga","O limite está alto demais para a temperatura ambiente. Ajuste LIMITE_ON."],["O alarme fica ligando e desligando","Confira se LIMITE_OFF é menor que LIMITE_ON."]], "c-b6"),
+  bP("Testar e medir","Um projeto só está pronto quando você consegue provar que funciona.",
+   ["Compare a temperatura do monitor com um termômetro, se houver. Diferença de até 2 a 3 °C é aceitável.","Meça quantos segundos o alarme leva para disparar ao aquecer o sensor.","Meça quantos segundos leva para desligar depois de soltar o sensor."],
+   "Três medidas anotadas no caderno."),
+  bP("Documentar o projeto","Fechamento do nivelamento: documente o que você construiu.",
+   ["Desenhe o esquema elétrico no caderno, com os pinos e os componentes.","Escreva três linhas explicando como o programa decide ligar o alarme.","Faça a Montagem virtual até aparecer o ✓ e responda a aba Caderno."],
+   "Esquema e explicação no caderno. Você está pronto para o Módulo 0 do ArduNet Lab.")
+ ],
+ codes:[{t:"Lê o LM35 e mostra a temperatura",id:"c-b6a",lang:"Arduino C++"},{t:"Alarme de temperatura com histerese",id:"c-b6",lang:"Arduino C++"}],
+ erros:[["Temperatura muito alta com o sensor frio","Desligue o USB. Alimentação invertida ou fiação errada: reveja a face plana."],["Temperatura oscilando muito","Fios soltos ou sensor mal encaixado. Mantenha a média de leituras."],["O buzzer toca sem parar","A temperatura ficou acima de LIMITE_OFF: aguarde esfriar ou aumente os limites."]],
+ desafio:"Melhore a precisão: use analogReference(INTERNAL) no setup (referência de 1,1 V) e troque na fórmula o 5,0 por 1,1. Compare as leituras antes e depois. Em seguida, mostre no monitor a temperatura máxima e a mínima desde que ligou.",
+ flash:[
+  ["Como converter a leitura do LM35 em °C?","T(°C) = leitura × 5,0 / 1023 × 100, porque a saída é de 10 mV por °C."],
+  ["Para que serve fazer a média de várias leituras?","Reduz o ruído: valores espúrios pesam menos no resultado."],
+  ["O que é histerese em um alarme?","Usar limites diferentes para ligar e desligar (liga acima de 30 °C, desliga abaixo de 29 °C), para o alarme não oscilar no limite."],
+  ["Por que o LM35 não pode ser ligado invertido?","A alimentação invertida aquece o sensor rapidamente e pode danificá-lo."],
+  ["O que significa float?","É o tipo de variável para números com casas decimais, como 27,3."]],
+ vf:[
+  ["O LM35 entrega 10 mV por grau Celsius.",true,"Verdadeiro. 250 mV correspondem a 25 °C."],
+  ["Para a temperatura usamos int porque int guarda casas decimais.",false,"Falso. int guarda só números inteiros. Para decimais usamos float."],
+  ["Sem histerese, o alarme pode ligar e desligar rapidamente quando a temperatura fica no limite.",true,"Verdadeiro. Pequenas oscilações cruzam o limite várias vezes."],
+  ["Uma leitura de analogRead igual a 0 com o sensor ligado indica temperatura muito alta.",false,"Falso. 0 significa 0 V na entrada: sensor sem alimentação ou Vout solto. Verifique a fiação."]],
+ cad:[
+  ["analogRead retornou 62. Qual a temperatura?","62 × 5 / 1023 ≈ 0,303 V, ou seja, cerca de 30,3 °C."],
+  ["Descreva em três linhas o algoritmo do alarme com histerese.","Se temp > 30, liga LED e buzzer. Se temp < 29, desliga. Entre 29 e 30, mantém o estado anterior."],
+  ["Liste três cuidados ao montar o LM35 e o buzzer.","Face plana para você e +Vs no 5V; montar com o USB desconectado; buzzer com o lado + no D8 e o outro lado no GND."]],
+ mcq:[
+  ["Qual a saída do LM35 a 30 °C?",["30 mV","300 mV","3 V","0,3 mV"],1,"10 mV × 30 = 300 mV."],
+  ["Qual a leitura de analogRead aproximada para 300 mV, com referência de 5 V?",["15","61","300","512"],1,"0,3 / 5 × 1023 ≈ 61."],
+  ["Qual tipo de variável é adequado para guardar 27,6 °C?",["int","float","bool","byte"],1,"float guarda números com casas decimais."],
+  ["O que usamos para o alarme não ficar ligando e desligando no limite?",["Um delay maior","Histerese","Outro pino","A função map()"],1,"Histerese: limites diferentes para ligar e desligar."]],
+ pbls:[{c:"O monitor mostra 80 °C com o sensor sobre a mesa, e ele está quente ao toque. O que você verifica primeiro?",d:["Desligue o USB na hora: sensor quente indica alimentação invertida.","A face plana está voltada para você?","O 5V está na perna 1 e o GND na perna 3?","Troque o sensor se ele estiver danificado.","Só depois reveja a fórmula e o código."]}],
+ fig:["lm35","led","buzzer"]
+}
+];
+
+/* referências de montagem (para o botão "Ver montagem de referência") */
+function basRef(mid){
+  var g = [vW("P:GND","H:-1","preto")];
+  var pot = [vW("P:5V","H:+2","vermelho"),{k:"p",c:5,h:"t"},vW("H:B5","H:+5","vermelho"),vW("H:B7","H:-7","preto"),vW("H:B6","P:A0","verde")];
+  var lm = [vW("P:5V","H:+2","vermelho"),{k:"m",c:5,h:"t"},vW("H:B5","H:+5","vermelho"),vW("H:B7","H:-7","preto"),vW("H:B6","P:A0","verde")];
+  var btn = function(c){ return [{k:"s",t:"btn",a:"H:E"+c,b:"H:E"+(c+2)},vW("P:D3","H:A"+c,"azul"),vW("H:J"+(c+2),"H:-"+(c+2),"preto")]; };
+  if (mid === "b1") return g.concat(vLedBlock("D6",5,"verde"));
+  if (mid === "b2" || mid === "b3") return g.concat(vLedBlock("D6",5,"verde"), btn(18));
+  if (mid === "b4") return g.concat(pot, vLedBlock("D6",12,"verde"));
+  if (mid === "b5") return g.concat(btn(10), vBuzBlock("D8"));
+  if (mid === "b6") return g.concat(lm, vLedBlock("D6",12,"verde"), vBuzBlock("D8"));
+  return g;
+}
+VSPEC.b1 = [["led","D6",null]];
+VSPEC.b2 = [["led","D6",null],["sw","D3","btn"]];
+VSPEC.b3 = VSPEC.b2;
+VSPEC.b4 = [["pt"],["led","D6",null]];
+VSPEC.b5 = [["buz","D8"],["sw","D3","btn"]];
+VSPEC.b6 = [["m"],["led","D6",null],["buz","D8"]];
+VTIP.pt = "Potenciômetro: clique em um furo da metade de cima (A–E). As 3 pernas ocupam 3 colunas: 5V, cursor (meio, vai ao A0) e GND.";
+
+/* progresso */
+function basProg(m){
+  var done = 0, tot = m.passos.length + m.cad.length + m.vf.length + m.mcq.length;
+  m.passos.forEach(function(p,i){ if (S.steps[m.id+"_"+i]) done++; });
+  m.cad.forEach(function(p,i){ if (S.cad[m.id+"_"+i]) done++; });
+  m.vf.forEach(function(p,i){ if (S.vf[m.id+"_"+i] !== undefined) done++; });
+  m.mcq.forEach(function(p,i){ if (S.mcq[m.id+"_"+i] !== undefined) done++; });
+  return done / tot;
+}
+function basTotal(){ var s = 0; BAS.forEach(function(m){ s += basProg(m); }); return s / BAS.length; }
+
+/* esquema com ligações (sem Ethernet Shield) e peças */
+function tabPecas(m){
+  var h = '<div class="card"><h3>Peças desta aula</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações esquemáticas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">' + m.fig.map(figCard).join("") + '</div></div>';
+  if (m.id === "b1") h += '<div class="card"><h3>Como o LED fica na protoboard</h3>' + bbSVG() + '</div>';
+  return h;
+}
+
+var BTABS = [["passos","Passo a passo"],["montagem","Montagem virtual"],["imagens","Peças"],["esquema","Esquema"],["codigo","Código"],["testes","Erros comuns"],["flash","Flashcards"],["vf","V ou F"],["quiz","Quiz"],["caderno","Caderno"],["pbl","PBL"]];
+var BAUL = 0;
+var BLINKS = [["Curso gratuito em português: Arduino para Iniciantes (Cursa)","https://cursa.app/pt/curso-gratuito/arduino-para-iniciantes-ehih"],["Cursos oficiais do Arduino Education (em inglês, gratuitos)","https://arduino.cc/education/courses"],["Tinkercad Circuits: simulador gratuito para treinar em casa","https://www.tinkercad.com/"]];
+
+function renderBasico(){
+  var ok = BTABS.some(function(t){ return t[0] === TAB; });
+  if (!ok) TAB = "passos";
+  var m = BAS[BAUL], h = '';
+  var feitas = BAS.filter(function(x){ return basProg(x) >= 0.999; }).length;
+  h += '<div class="card"><span class="pill">Nivelamento</span><span class="pill">6 aulas · '+(BAS.length*2)+' h sugeridas</span><span class="pill">Aulas concluídas: '+feitas+' de '+BAS.length+'</span><h2>Arduino Básico: do primeiro LED ao alarme de temperatura</h2><p>Para quem nunca usou Arduino. Cada aula tem passos curtos com o que deve aparecer na tela, esquema de ligação, código comentado, montagem virtual conferida, flashcards, V ou F, quiz, caderno e um problema PBL. Faça na ordem: cada aula usa o que a anterior ensinou. Ao terminar, você está pronto para o <b>Módulo 0</b>, em que o Arduino entra na rede.</p>';
+  h += '<div class="info">Não precisa de internet na bancada nem do Ethernet Shield: nestas aulas só o Arduino Uno, a protoboard e os componentes. Instale a IDE pela página <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="ferr">Ferramentas</button>.</div>';
+  h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Para estudar além do site (gratuito)</summary><ul class="clean">' + BLINKS.map(function(l){ return '<li><a href="'+l[1]+'" target="_blank" rel="noopener noreferrer">'+l[0]+'</a></li>'; }).join("") + '</ul></details></div>';
+  h += '<div class="tabs" role="tablist" aria-label="Aulas do Arduino Básico">' + BAS.map(function(x,i){ var p = Math.round(basProg(x)*100); return '<button data-baula="'+i+'" class="'+(i===BAUL?"on":"")+'">'+x.n+' · '+x.curto+(p>=100?" ✓":" ("+p+"%)")+'</button>'; }).join("") + '</div>';
+  h += '<div class="card"><span class="pill">Aula '+m.n+'</span><span class="pill">'+m.tema+'</span><span class="pill">'+m.h+' h</span><h2>'+m.nome+'</h2><p>'+m.resumo+'</p></div>';
+  h += '<div class="tabs">' + BTABS.map(function(t){ return '<button data-tab="'+t[0]+'" class="'+(TAB===t[0]?"on":"")+'">'+t[1]+((t[0]==="montagem" && S.virt && S.virt[m.id] && S.virt[m.id].ok)?" ✓":"")+'</button>'; }).join("") + '</div>';
+  var f = {passos:tabPassos, montagem:tabMontagem, imagens:tabPecas, esquema:tabEsquema, codigo:tabCodigo, testes:tabTestes, flash:tabFlash, vf:tabVF, quiz:tabQuiz, caderno:tabCaderno, pbl:tabPBL}[TAB];
+  h += f(m);
+  if (BAUL < BAS.length - 1) h += '<div class="card"><button class="b" data-baula="'+(BAUL+1)+'">Próxima aula: '+BAS[BAUL+1].n+' · '+BAS[BAUL+1].curto+'</button></div>';
+  else h += '<div class="card"><b>Nivelamento concluído?</b> Siga para o <button class="b" data-go="m0">Módulo 0 · Preparação do laboratório</button></div>';
+  document.getElementById("main").innerHTML = h;
+  if (TAB === "codigo") m.codes.forEach(function(c,i){ document.getElementById("pre-"+c.id+"-"+i).textContent = codeText(c.id); });
+  if (TAB === "passos") Array.prototype.forEach.call(document.querySelectorAll("[data-cod]"), function(el){ el.textContent = codeText(el.getAttribute("data-cod")); });
+}
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-baula]") : null;
+  if (el) { BAUL = parseInt(el.getAttribute("data-baula"),10); TAB = "passos"; CUR = "basico"; render(); window.scrollTo(0,0); }
+});
+
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 02/12/2026 (protoboard e mapa corrigidos)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 02/12/2026 (novo módulo Arduino Básico)</footer>
 </body>
 </html>
