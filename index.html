@@ -836,7 +836,7 @@ var MODS = [
  resumo:"Monte o hardware, defina o plano de endereçamento e prove que o Arduino é um host de verdade na LAN: ele responde a ARP e a ping.",
  camadas:"Camadas 1–4 (física, enlace, rede)",
  obj:["Identificar o papel do Ethernet Shield (W5100/W5500) e do barramento SPI","Montar um plano de endereçamento IPv4 para o laboratório","Validar conectividade com ping e observar ARP no Wireshark"],
- mat:["Arduino Uno R3 + Ethernet Shield (W5100 ou W5500)","Cabo USB-B e cabo de rede RJ45","Switch de bancada de 5 ou 8 portas + roteador TP-Link TL-WR829N (só 2 portas LAN, por isso o switch)","PC com Arduino IDE 2.x e Wireshark"],
+ mat:["Arduino Uno R3 + Ethernet Shield W5100 para Uno R3, com slot SD (um por bancada; o W5500 também serve; fica nos pinos D10, D4 e D11–D13). Cabo USB e cabo RJ45 não vêm com o shield","Cabo USB-B e cabo de rede RJ45","Switch de bancada de 5 ou 8 portas + roteador TP-Link TL-WR829N (só 2 portas LAN, por isso o switch)","PC com Arduino IDE 2.x e Wireshark"],
  wiring:[{c:"Ethernet Shield",p:"Encaixe sobre o Uno",n:"usa D10 (CS), D11, D12, D13 (SPI)"},{c:"Cartão SD (shield)",p:"D4 = HIGH",n:"desativa o SD para não disputar o SPI"},{c:"RJ45 → switch",p:"Cabo direto",n:"LINK do shield deve acender"}],
  passos:[
   {t:"Encaixar o shield",d:"Desligue o USB. Alinhe todos os pinos do shield com os headers do Uno e pressione sem entortar. Conecte o cabo RJ45 ao switch.",v:"Ao ligar o USB, o LED PWR do shield acende. Com o cabo conectado, o LED LINK acende."},
@@ -3099,7 +3099,7 @@ document.addEventListener("click", function(e){
 
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 02/12/2026 (novo módulo Arduino Básico)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 03/12/2026 (lista de material do módulo 0)</footer>
 <script src="/disciplinas/aparencia.js"></script>
 <script>window.PORTAL_PASTA="ardunet-lab";</script>
 <script src="/disciplinas/config.js"></script>
