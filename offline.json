@@ -1,0 +1,18 @@
+{
+ "versao": "97f52a5cbc",
+ "bytes": 336974,
+ "arquivos": [
+  "index.html",
+  "sw.js"
+ ],
+ "compartilhados": [
+  "/disciplinas/aparencia.js",
+  "/disciplinas/config.js",
+  "/disciplinas/progresso-turma.js",
+  "/disciplinas/barra-hub.js",
+  "/disciplinas/img/logo-hub.png",
+  "/disciplinas/img/logo-hub-escuro.png",
+  "/disciplinas/img/ifs-mark.png"
+ ],
+ "externos": []
+}

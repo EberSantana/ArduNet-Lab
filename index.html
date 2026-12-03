@@ -3108,5 +3108,6 @@ render();
 <script src="/disciplinas/config.js"></script>
 <script src="/disciplinas/progresso-turma.js"></script>
 <script src="/disciplinas/barra-hub.js"></script>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>
 </html>
