@@ -909,7 +909,7 @@ var MODS = [
  resumo:"O Arduino hospeda uma página HTML com temperatura e estado da porta, e aceita comandos simples por HTTP para ligar e desligar um LED.",
  camadas:"Camada 7 (HTTP) sobre TCP",
  obj:["Entender requisição e resposta HTTP na prática","Implementar EthernetServer com roteamento simples","Discutir riscos de expor controle de atuadores via GET"],
- mat:["Kit do módulo 0","Sensor LM35","Reed switch + ímã","1 LED + resistor 220 Ω"],
+ mat:["Kit do módulo 0","Sensor LM35","Sensor magnético de porta MC-38 (reed switch normalmente aberto, 2 fios sem polaridade, com ímã) ou reed switch de vidro + ímã","1 LED + resistor 220 Ω"],
  wiring:[{c:"LM35 pino 1 (+Vs)",p:"5V",n:"face plana voltada para você"},{c:"LM35 pino 2 (Vout)",p:"A0",n:"10 mV por °C"},{c:"LM35 pino 3",p:"GND",n:""},{c:"LED",p:"D6",n:"resistor 220 Ω → GND"},{c:"Reed switch",p:"D3 e GND",n:"INPUT_PULLUP (sem resistor externo)"}],
  passos:[
   {t:"Montar sensores e LED",d:"Siga o esquema. Confirme a orientação do LM35: inverter +Vs e GND o esquenta rapidamente.",v:"Nenhum componente quente ao toque após ligar."},
@@ -1011,7 +1011,7 @@ var MODS = [
  resumo:"Um leitor RC522 valida cartões e envia cada tentativa (válida ou negada) a um servidor — estudo de autenticação, autorização e auditoria (AAA).",
  camadas:"Camada 7 + segurança (AAA, LGPD)",
  obj:["Integrar dois dispositivos SPI (RC522 e Ethernet) no mesmo Arduino","Enviar logs de auditoria a um servidor central","Discutir limites de segurança do UID e de logs sem criptografia"],
- mat:["Kit do módulo 0","Leitor RFID RC522 + cartão/chaveiro MIFARE","LEDs verde e vermelho + 2 resistores 220 Ω","Buzzer","Python 3 no PC"],
+ mat:["Kit do módulo 0","Kit leitor RFID RC522 (13,56 MHz) + cartão S50 e chaveiro MIFARE. Alimentar o RC522 com 3,3 V, nunca 5 V","LEDs verde e vermelho + 2 resistores 220 Ω","Buzzer","Python 3 no PC"],
  wiring:[{c:"RC522 SDA (SS)",p:"D9",n:"não use D10 (é do Ethernet)"},{c:"RC522 SCK / MOSI / MISO",p:"D13 / D11 / D12",n:"compartilhados com o shield"},{c:"RC522 RST",p:"D8",n:""},{c:"RC522 VCC",p:"3,3 V",n:"NUNCA em 5 V"},{c:"LED verde / vermelho",p:"D6 / D7",n:"resistores 220 Ω → GND"},{c:"Buzzer",p:"D5",n:""}],
  passos:[
   {t:"Ligar o RC522 em 3,3 V",d:"Atenção: alimentação do módulo é 3,3 V. Os pinos de dados costumam funcionar com 5 V do Uno, mas o ideal é um divisor/level shifter.",v:"Conferência dupla da fiação feita por um colega antes de ligar."},
@@ -1045,7 +1045,7 @@ var MODS = [
  resumo:"Um sensor magnético de porta dispara alerta imediato ao sistema de monitoramento quando o rack é aberto sem autorização — segurança física integrada à rede.",
  camadas:"Camada 7 + segurança física",
  obj:["Ler um sensor digital com INPUT_PULLUP e debounce","Enviar alertas apenas na transição de estado","Projetar para falha: o que ocorre se a rede cair?"],
- mat:["Kit do módulo 0","Reed switch (sensor magnético de porta) + ímã","LED vermelho + resistor 220 Ω","Buzzer","Servidor de logs Python (módulo 5)"],
+ mat:["Kit do módulo 0","Sensor magnético de porta MC-38 (reed normalmente aberto, 2 fios sem polaridade) + ímã; serve também reed switch de vidro + ímã","LED vermelho + resistor 220 Ω","Buzzer","Servidor de logs Python (módulo 5)"],
  wiring:[{c:"Reed switch",p:"D3 e GND",n:"INPUT_PULLUP: HIGH = porta aberta"},{c:"LED vermelho",p:"D7",n:"resistor 220 Ω → GND"},{c:"Buzzer",p:"D5",n:""}],
  passos:[
   {t:"Fixar o sensor",d:"Prenda o reed switch no batente e o ímã na porta (ou gaveta), com 1 cm de distância quando fechada.",v:"Multímetro: contato fechado com o ímã próximo."},
@@ -2620,7 +2620,7 @@ function renderHome(){
   });
   HX.forEach(function(x,i){ acc += x[1]; h += '<div><b>'+x[0]+'</b> <span class="pill">'+x[1]+' h</span><span class="pill">acumulado '+acc+' h</span><br><span style="color:var(--mut);font-size:.9rem">'+x[2]+'</span>'+(i===0?' <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="integ">Abrir</button>':'')+'</div>'; });
   h += '</div></div>';
-  h += '<div class="card"><h3>Kit geral por bancada</h3><ul class="clean"><li>1 Arduino Uno R3 (ou compatível SMD com CH340) + Ethernet Shield W5100/W5500 + cabo USB</li><li>1 switch, cabos RJ45 e um PC com Arduino IDE, Wireshark, Python 3, Mosquitto e nmap</li><li>Protoboard, jumpers, LEDs (verde/vermelho), resistores de 220 Ω, buzzer, botão</li><li>LM35, reed switch + ímã, leitor RC522 + cartões MIFARE</li></ul><div class="warn"><b>Segurança do laboratório:</b> use rede isolada, nunca exponha módulos à Internet, não capture tráfego de terceiros e registre apenas o necessário (LGPD).</div></div>';
+  h += '<div class="card"><h3>Kit geral por bancada</h3><ul class="clean"><li>1 Arduino Uno R3 (ou compatível SMD com CH340) + Ethernet Shield W5100/W5500 + cabo USB</li><li>1 switch, cabos RJ45 e um PC com Arduino IDE, Wireshark, Python 3, Mosquitto e nmap</li><li>Protoboard, jumpers, LEDs (verde/vermelho), resistores de 220 Ω, buzzer, botão</li><li>LM35, sensor magnético MC-38 (reed + ímã), kit RC522 com cartão S50 e chaveiro MIFARE</li></ul><div class="warn"><b>Segurança do laboratório:</b> use rede isolada, nunca exponha módulos à Internet, não capture tráfego de terceiros e registre apenas o necessário (LGPD).</div></div>';
   document.getElementById("main").innerHTML = h;
 }
 
@@ -3103,7 +3103,7 @@ document.addEventListener("click", function(e){
 
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 03/12/2026 (teste da placa e vídeo de apoio no módulo 0)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 03/12/2026 (lista de material: MC-38 e RC522)</footer>
 <script src="/disciplinas/aparencia.js"></script>
 <script>window.PORTAL_PASTA="ardunet-lab";</script>
 <script src="/disciplinas/config.js"></script>
