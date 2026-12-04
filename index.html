@@ -91,6 +91,19 @@ svg{max-width:100%;height:auto}
 .eq-faixa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:2px solid #1F7A45;background:#E8F5EC;color:#0B1F3B;font-size:.95rem}
 .eq-faixa .b{margin-left:auto;padding:4px 12px;min-height:32px}
 @media print{.eq-faixa .b,#eq-card{display:none}}
+.b3d{position:relative;height:min(64vh,540px);min-height:360px;border-radius:14px;overflow:hidden;background:linear-gradient(#eef4fb,#dfe7f1);border:1px solid var(--line,#d6dde6)}
+.b3d canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}.b3d canvas:active{cursor:grabbing}.b3d canvas:focus-visible{box-shadow:inset 0 0 0 3px #E8892B}
+.b3d-aviso{display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#0B1F3B}
+.b3d-bar{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.b3d-bar button{pointer-events:auto;min-height:38px;padding:0 12px;border-radius:10px;border:2px solid #0B1F3B;background:#fff;color:#0B1F3B;font:600 13.5px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(11,31,59,.15)}
+.b3d-bar button:first-child{background:#1F7A45;border-color:#1F7A45;color:#fff}
+.b3d-info{position:absolute;right:10px;top:58px;max-width:300px;padding:12px 30px 12px 12px;border-radius:12px;background:rgba(255,255,255,.97);color:#0B1F3B;box-shadow:0 6px 20px rgba(11,31,59,.2);font-size:14px;line-height:1.4}
+.b3d-info b{display:block;margin-bottom:4px;font-size:15px}.b3d-info code{background:#E8F5EC;padding:0 4px;border-radius:4px}
+.b3d-x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#0B1F3B}
+.b3d-leg{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(11,31,59,.9);color:#fff;font-size:14px;line-height:1.4}
+.b3d-leg b{color:#fff}.b3d-n{display:inline-flex;min-width:24px;height:24px;padding:0 6px;margin-right:8px;border-radius:12px;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;vertical-align:middle}
+@media (max-width:600px){.b3d{height:70vh}.b3d-info{left:10px;right:10px;max-width:none;top:auto;bottom:86px}.b3d-bar button{min-height:36px;padding:0 9px;font-size:12.5px}}
+@media print{.b3d{display:none}}
 </style>
 <script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
 </head>
@@ -2416,7 +2429,7 @@ function onMapa(e){
 document.addEventListener("input", onMapa);
 document.addEventListener("change", onMapa);
 
-var TABS = [["pratica","Prática em sala"],["montagem","Montagem virtual"],["folha","Folha de bancada"],["passos","Passo a passo"],["imagens","Imagens"],["esquema","Esquema"],["rede","Diagrama da rede"],["codigo","Código"],["testes","Testes e erros"],["caderno","Caderno"],["flash","Flashcards"],["vf","V ou F"],["quiz","Quiz"],["pbl","PBL"]];
+var TABS = [["pratica","Prática em sala"],["montagem","Montagem virtual"],["folha","Folha de bancada"],["passos","Passo a passo"],["imagens","Imagens"],["esquema","Esquema"],["rede","Diagrama da rede"],["b3d","Bancada 3D"],["codigo","Código"],["testes","Testes e erros"],["caderno","Caderno"],["flash","Flashcards"],["vf","V ou F"],["quiz","Quiz"],["pbl","PBL"]];
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function modProg(m){
@@ -2925,6 +2938,23 @@ function tabRede(m){
   h += '<div class="info" style="margin-top:10px">No caderno: desenhe este diagrama com os IPs reais da sua bancada e marque, para cada seta, a camada do modelo TCP/IP.</div></div>';
   return h;
 }
+
+/* ---------- Bancada 3D (lab3d.js, carregado só quando a aba abre) ---------- */
+var LAB3D = null;
+function tabB3d(m){
+  return '<div class="card"><h3>Bancada 3D interativa</h3><p style="margin-top:0;color:var(--mut)">Gire a bancada, aproxime e toque nos equipamentos para ver IP, MAC, pino e função. Em <b>▶ Ver o tráfego</b>, as mensagens do módulo andam pelos cabos na ordem em que acontecem; em <b>Desafio</b>, encontre na bancada o que a pergunta pede.</p><div id="b3d-palco" class="b3d"><div class="b3d-aviso">Carregando a bancada 3D…</div></div><p style="font-size:.85rem;color:var(--mut);margin:8px 0 0">Mouse: arraste para girar e use a roda para aproximar. Celular: um dedo gira, dois dedos aproximam. Teclado: setas giram, + e − aproximam. A bancada é uma representação didática, fora de escala.</p></div>';
+}
+function lab3dSpec(m){
+  var T = TOPO[m.id];
+  return { n: m.n, ip: eqTx("192.168.50" + m.ip), pc: eqPC(), mac: eqTx("DE:AD:BE:EF:FE:0" + m.n), eq: EQ(), wan: !!T.wan, net: T.net || "",
+    pcSvc: T.pc.map(eqTx), ardSvc: T.ard.map(eqTx), comp: T.comp, fluxos: T.f.map(function(f){ return [f[0], f[1], eqTx(f[2]), eqTx(f[3]), f[4]]; }) };
+}
+function lab3dSync(){
+  var el = document.getElementById("b3d-palco"), m = MODS.filter(function(x){ return x.id === CUR; })[0];
+  if (!el || !m || !TOPO[m.id]) { if (LAB3D) LAB3D.desmontar(); return; }
+  import("./lab3d.js").then(function(mod){ LAB3D = mod; if (document.getElementById("b3d-palco") === el) mod.montar(el, lab3dSpec(m)); })
+    .catch(function(){ el.innerHTML = '<div class="b3d-aviso">Não foi possível carregar a bancada 3D. Verifique a conexão ou baixe o ArduNet Lab para uso offline.</div>'; });
+}
 function tabImagens(m){
   return '<div class="card"><h3>Componentes deste módulo</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações esquemáticas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">'+m.fig.map(figCard).join("")+'</div></div><div class="card"><h3>Diagrama de sequência: '+esc(m.seq.t)+'</h3>'+seqSVG(m.seq)+'</div>';
 }
@@ -2949,7 +2979,7 @@ function tabQuiz(m){
 function renderModule(m){
   var h = '<div class="card"><span class="pill">Módulo '+m.n+'</span><span class="pill">'+m.camadas+'</span><span class="pill">IP 192.168.50'+m.ip+'</span><span class="pill">'+HORAS[m.id]+' h</span><h2>'+m.nome+'</h2><p>'+m.resumo+'</p></div>';
   h += '<div class="tabs">'+TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(TAB===t[0]?"on":"")+'">'+t[1]+((t[0]==="montagem" && S.virt && S.virt[m.id] && S.virt[m.id].ok)?" ✓":"")+'</button>';}).join("")+'</div>';
-  var f = {pratica:tabPratica, montagem:tabMontagem, folha:tabFolha, passos:tabPassos, imagens:tabImagens, quiz:tabQuiz, esquema:tabEsquema, rede:tabRede, codigo:tabCodigo, testes:tabTestes, caderno:tabCaderno, flash:tabFlash, vf:tabVF, pbl:tabPBL}[TAB];
+  var f = {pratica:tabPratica, montagem:tabMontagem, folha:tabFolha, passos:tabPassos, imagens:tabImagens, quiz:tabQuiz, esquema:tabEsquema, rede:tabRede, b3d:tabB3d, codigo:tabCodigo, testes:tabTestes, caderno:tabCaderno, flash:tabFlash, vf:tabVF, pbl:tabPBL}[TAB];
   h += f(m);
   document.getElementById("main").innerHTML = h;
   if (TAB === "codigo") m.codes.forEach(function(c,i){ document.getElementById("pre-"+c.id+"-"+i).textContent = codeText(c.id); });
@@ -2998,6 +3028,7 @@ function render(){
   else if (CUR === "integ") renderInteg();
   else renderModule(MODS.filter(function(m){return m.id===CUR;})[0]);
   eqApply();
+  lab3dSync();
 }
 
 document.addEventListener("click", function(e){
