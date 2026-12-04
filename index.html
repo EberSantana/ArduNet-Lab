@@ -36,7 +36,7 @@ ul.clean{margin:.3em 0;padding-left:1.1em}
 .step input{width:22px;height:22px;margin-top:3px;accent-color:var(--ok);flex:none}
 .step .n{font-weight:700;color:var(--acc)}
 .chk{margin-top:7px;font-size:.88rem;padding:7px 10px;border-left:4px solid var(--acc2);background:var(--card);border-radius:6px}
-.expl{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--bg)}.expl>summary{cursor:pointer;font-weight:700;font-size:.98rem}.expl p{margin:.6em 0}.expl table td:first-child{width:36%;vertical-align:top}.expl table td{vertical-align:top}.expl table code{white-space:pre-wrap;word-break:break-word}
+.expl{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin:0 0 12px;background:var(--bg)}.expl>summary{cursor:pointer;font-weight:700;font-size:.98rem}.expl .ans{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:var(--ok)}.expl .exres{margin-top:8px}.expl .exres>summary{cursor:pointer;font-weight:700;color:var(--acc)}.expl p{margin:.6em 0}.expl table td:first-child{width:36%;vertical-align:top}.expl table td{vertical-align:top}.expl table code{white-space:pre-wrap;word-break:break-word}
 pre{background:var(--code);color:var(--codeink);padding:14px;border-radius:10px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:520px}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg);padding:1px 5px;border-radius:5px}
 pre code{background:none;padding:0}
@@ -906,7 +906,8 @@ var EXPL = {
 "O F() guarda o texto na memória de programa (flash) e não na RAM. O Uno tem só 2 KB de RAM, então textos fixos ficam no flash."
 ]
 ],
-"p": "Se o shield estiver mal encaixado, que valor você espera em hardwareStatus? E em linkStatus quando o chip é um W5100?"
+"p": "Se o shield estiver mal encaixado, que valor você espera em hardwareStatus? E em linkStatus quando o chip é um W5100?",
+"a": "Com o shield mal encaixado ou ausente, hardwareStatus mostra <b>0</b>. Com o W5100, linkStatus mostra sempre <b>0</b> (Unknown), porque esse chip não informa o estado do cabo; só W5200 e W5500 mostram 1 (ligado) ou 2 (desligado)."
 },
 "c-m1": {
 "r": "O Arduino faz o que um “ping de serviço” faz: tenta abrir uma conexão TCP com cada alvo (IP + porta). Se a conexão abre, o serviço está no ar; se não abre em 1,5 s, está fora. O resultado acende o LED verde ou o vermelho e, em caso de falha, toca o buzzer.",
@@ -956,7 +957,8 @@ var EXPL = {
 "Varredura a cada 5 s. Intervalo curto demais gera tráfego inútil na rede; longo demais demora a perceber a queda."
 ]
 ],
-"p": "Pare o servidor do PC (porta 8000) e observe. Qual linha do Serial muda e qual LED acende?"
+"p": "Pare o servidor do PC (porta 8000) e observe. Qual linha do Serial muda e qual LED acende?",
+"a": "A linha do PC muda de <code>192.168.50.10:8000 ONLINE</code> para <code>OFFLINE</code>, o LED <b>vermelho</b> acende, o verde apaga e o buzzer apita. O monitor demora cerca de 1,5 s a mais por varredura, por causa do tempo máximo de espera."
 },
 "c-m2": {
 "r": "O Arduino vira um mini servidor web. Espera um navegador pedir uma página, olha <b>qual endereço foi pedido</b> (/led/on ou /led/off), age no LED e responde com uma página HTML mostrando temperatura, estado da porta e do LED. É o mesmo diálogo HTTP que o seu navegador tem com qualquer site.",
@@ -1014,7 +1016,8 @@ var EXPL = {
 "Dá tempo de os dados saírem e fecha a conexão (Connection: close). Uma requisição, uma resposta, fim."
 ]
 ],
-"p": "No navegador, abra http://192.168.50.102/led/on. O que acontece no LED e no Monitor Serial? Por que a página já mostra “LED: ligado” na mesma resposta?"
+"p": "No navegador, abra http://192.168.50.102/led/on. O que acontece no LED e no Monitor Serial? Por que a página já mostra “LED: ligado” na mesma resposta?",
+"a": "O LED acende. No Monitor Serial aparece a linha <code>GET /led/on HTTP/1.1</code>. A página já mostra “ligado” porque o código <b>age no LED antes de montar a resposta</b>: a ordem das linhas importa."
 },
 "c-mqttconf": {
 "r": "Arquivo de configuração do <b>broker Mosquitto</b>, o “correio” do MQTT: os dispositivos não falam diretamente entre si, falam com o broker, que distribui as mensagens. Aqui o broker é preparado para o laboratório.",
@@ -1032,7 +1035,8 @@ var EXPL = {
 "Linhas que começam com # são comentários e o Mosquitto as ignora."
 ]
 ],
-"p": "O que aconteceria com o Arduino se o broker escutasse apenas em localhost?"
+"p": "O que aconteceria com o Arduino se o broker escutasse apenas em localhost?",
+"a": "Não conectaria. Com o broker escutando só em localhost, o PC ouve apenas a si mesmo; os pacotes vindos do Arduino (192.168.50.103) não chegam ao processo, e o <code>mqtt.connect()</code> falha em loop dentro de reconecta()."
 },
 "c-m3": {
 "r": "O Arduino vira <b>cliente MQTT</b>: a cada 5 s publica a temperatura em um tópico e fica assinando outro tópico, por onde recebe comandos para o LED. Não há conexão direta com o PC ou o celular; tudo passa pelo broker, o que desacopla quem envia de quem recebe.",
@@ -1082,7 +1086,8 @@ var EXPL = {
 "Envia a leitura ao tópico. Quem assina esse tópico (o PC, um painel) recebe."
 ]
 ],
-"p": "Que mensagem, em qual tópico, você publicaria no PC para acender o LED? E por que o código usa millis() em vez de delay(5000)?"
+"p": "Que mensagem, em qual tópico, você publicaria no PC para acender o LED? E por que o código usa millis() em vez de delay(5000)?",
+"a": "Publique <code>ON</code> no tópico <code>lab/led</code> (por exemplo, <code>mosquitto_pub -h 192.168.50.10 -t lab/led -m ON</code>). Com delay(5000) o programa ficaria parado 5 s sem chamar mqtt.loop(); o broker não receberia o keep-alive e derrubaria a conexão. Com millis() o loop continua girando."
 },
 "c-m4": {
 "r": "O Arduino não tem relógio. Este sketch <b>pergunta a hora a um servidor NTP</b> pela rede (UDP, porta 123), guarda a hora recebida e, daí em diante, soma o tempo contado por millis(). A cada mudança do “cabo” (botão) imprime o evento com horário. Log sem hora confiável vale pouco em auditoria.",
@@ -1132,7 +1137,8 @@ var EXPL = {
 "Só age quando o estado <b>muda</b> (transição) e confirma depois de 50 ms para ignorar o repique dos contatos (debounce)."
 ]
 ],
-"p": "Por que guardamos baseEpoch e usamos millis() em vez de perguntar a hora ao servidor a cada evento?"
+"p": "Por que guardamos baseEpoch e usamos millis() em vez de perguntar a hora ao servidor a cada evento?",
+"a": "Pedir a hora a cada evento exigiria Internet funcionando e gastaria até 2 s de espera cada vez, podendo perder o evento. Sincronizando uma vez e contando o tempo com millis(), o registro é imediato e funciona mesmo se a Internet cair depois. A hora vai se afastando devagar (deriva), por isso sistemas reais ressincronizam de tempos em tempos."
 },
 "c-m5": {
 "r": "O leitor RC522 lê o <b>UID</b> (número de série) do cartão. O Arduino compara com o UID autorizado, acende o LED verde ou o vermelho, apita e envia à rede um registro (GET HTTP) para um servidor de logs. É controle de acesso com trilha de auditoria: não basta negar, é preciso registrar quem tentou.",
@@ -1182,7 +1188,8 @@ var EXPL = {
 "O UID não é segredo e pode ser copiado. O sketch serve para aprender controle de acesso e auditoria; não proteja nada real só com ele."
 ]
 ],
-"p": "Aproxime um cartão qualquer. O que aparece no Serial? Que UID você colocaria em autorizado[] para liberar esse cartão?"
+"p": "Aproxime um cartão qualquer. O que aparece no Serial? Que UID você colocaria em autorizado[] para liberar esse cartão?",
+"a": "No Serial aparece algo como <code>UID 3A7F21C4 -&gt; NEGADO</code>. Para liberar esse cartão, copie esse UID para o array: <code>{0x3A, 0x7F, 0x21, 0xC4}</code> (cada par de dígitos vira um byte em hexadecimal) e carregue o sketch de novo."
 },
 "c-m5py": {
 "r": "Servidor mínimo em Python que roda no PC. Recebe as requisições GET dos Arduinos, mostra na tela e grava em <code>eventos.log</code>. Ele é o “caderno de registros” central do laboratório.",
@@ -1220,7 +1227,8 @@ var EXPL = {
 "Escuta a porta 8080 em todas as interfaces (0.0.0.0) e atende para sempre. Para parar, use Ctrl+C."
 ]
 ],
-"p": "Abra no navegador http://192.168.50.10:8080/teste?a=1. Que linha aparece no terminal e no eventos.log?"
+"p": "Abra no navegador http://192.168.50.10:8080/teste?a=1. Que linha aparece no terminal e no eventos.log?",
+"a": "No terminal e no arquivo aparece uma linha parecida com <code>2026-12-04T10:15:30 origem=192.168.50.10 /teste {'a': '1'}</code>: hora do PC, IP de quem pediu, caminho e parâmetros. O navegador mostra só “OK”."
 },
 "c-m6": {
 "r": "Um reed switch (ímã) vigia uma porta ou tampa de rack. Quando o estado muda, o Arduino acende o LED, apita e manda um <b>alerta HTTP</b> ao servidor de logs. O detalhe-chave: envia só a <b>transição</b> (abriu, fechou), não o estado a cada segundo.",
@@ -1258,7 +1266,8 @@ var EXPL = {
 "Evento só na transição: evita inundar a rede e o log com a mesma informação repetida."
 ]
 ],
-"p": "O que muda no comportamento se você tirar o delay(50)? Pense no que o contato faz ao fechar."
+"p": "O que muda no comportamento se você tirar o delay(50)? Pense no que o contato faz ao fechar.",
+"a": "Sem o debounce, o contato do reed pode “quicar” ao fechar e gerar várias mudanças rápidas: o Serial mostraria ABERTO e FECHADO repetidos, o buzzer apitaria à toa e o servidor receberia vários alertas falsos para um único movimento da porta."
 },
 "c-m7": {
 "r": "Um <b>honeypot</b> é uma isca: um serviço falso que não protege nada, só espera quem tente invadir e registra a tentativa. O Arduino finge ser um roteador com Telnet na porta 2323, pede usuário e senha, nega sempre e registra quem tentou. Qualquer acesso a ele já é suspeito, porque ninguém legítimo deveria usá-lo. <b>Use só em rede de laboratório isolada e autorizada.</b>",
@@ -1296,7 +1305,8 @@ var EXPL = {
 "Alerta local, visível e audível, por 1,5 s."
 ]
 ],
-"p": "Em outro computador da rede, rode <code>telnet 192.168.50.107 2323</code>. O que você vê? O que aparece no Monitor Serial?"
+"p": "Em outro computador da rede, rode <code>telnet 192.168.50.107 2323</code>. O que você vê? O que aparece no Monitor Serial?",
+"a": "O visitante vê <code>Router-X200 login:</code>, digita usuário e senha e recebe <code>Login incorrect</code>. No Monitor Serial aparece <code>[ALERTA] origem=... usuario=... tam_senha=...</code>, com o IP de quem tentou e só o tamanho da senha."
 },
 "c-integ": {
 "r": "Programa Python no PC que <b>assina todos os tópicos lab/#</b> do broker MQTT e grava tudo em <code>eventos.log</code> com horário UTC, marcando como [CRITICO] os eventos de alerta. É o ponto onde todos os módulos se encontram: o projeto integrador.",
@@ -1338,7 +1348,8 @@ var EXPL = {
 "Conecta (60 s de keep-alive) e fica escutando para sempre."
 ]
 ],
-"p": "Se um Arduino publicar em lab/sala1/porta o texto “aberta”, a linha sai marcada como [CRITICO]? Por quê?"
+"p": "Se um Arduino publicar em lab/sala1/porta o texto “aberta”, a linha sai marcada como [CRITICO]? Por quê?",
+"a": "Sim. A palavra “aberta” está na lista CRITICOS, e a verificação procura nas duas partes (tópico + texto). A linha é impressa com o prefixo <code>[CRITICO]</code> e gravada no eventos.log do mesmo jeito que as outras."
 },
 "c-b1a": {
 "r": "O primeiro programa de todo Arduino. Faz o LED que já vem soldado na placa (pino 13) acender por 1 s e apagar por 1 s, sem montar nada. Serve para testar se placa, cabo, porta e IDE estão funcionando.",
@@ -1368,7 +1379,8 @@ var EXPL = {
 "Coloca 0 V no pino: o LED apaga. Depois vem outro delay e o loop recomeça."
 ]
 ],
-"p": "Se trocar os dois delay(1000) por delay(200), quantas piscadas por segundo você espera? (Um ciclo completo dura 400 ms.)"
+"p": "Se trocar os dois delay(1000) por delay(200), quantas piscadas por segundo você espera? (Um ciclo completo dura 400 ms.)",
+"a": "Cada ciclo passa a durar 200 + 200 = 400 ms, ou seja, 1000 ÷ 400 = <b>2,5 piscadas por segundo</b>."
 },
 "c-b1": {
 "r": "É o mesmo Blink, mas agora com um LED que <b>você montou</b> na protoboard, ligado ao pino 6 por um resistor. No código só muda o pino; no mundo real, agora a fiação é responsabilidade sua.",
@@ -1394,7 +1406,8 @@ var EXPL = {
 "Limita a corrente do LED. Sem ele, o LED recebe corrente demais e queima, e o pino do Arduino pode ser danificado."
 ]
 ],
-"p": "Se o código usa o pino 7 mas o fio está no pino 6, o que acontece? Por quê?"
+"p": "Se o código usa o pino 7 mas o fio está no pino 6, o que acontece? Por quê?",
+"a": "<b>Nada pisca.</b> O código manda sinal para o pino 7, mas o LED está ligado ao pino 6. A placa não adivinha onde está a fiação: o número no código tem de ser o mesmo do jumper."
 },
 "c-b2": {
 "r": "Lê um botão e copia o estado dele para o LED: apertou, acende; soltou, apaga. É a primeira vez que o Arduino <b>recebe</b> informação do mundo (entrada), em vez de só mandar (saída).",
@@ -1416,7 +1429,8 @@ var EXPL = {
 "Se está apertado, acende; caso contrário, apaga. A decisão se repete milhares de vezes por segundo, por isso parece instantâneo."
 ]
 ],
-"p": "O que acontece no LED se você apertar e segurar? E se trocar LOW por HIGH na comparação?"
+"p": "O que acontece no LED se você apertar e segurar? E se trocar LOW por HIGH na comparação?",
+"a": "Apertando e segurando, o LED fica aceso o tempo todo, porque o if é verdadeiro em toda volta do loop. Trocando LOW por HIGH a lógica inverte: o LED fica <b>aceso solto</b> e apaga ao apertar."
 },
 "c-b2b": {
 "r": "Agora cada aperto liga ou desliga o LED, e ele <b>fica assim</b> ao soltar, como o interruptor de uma lâmpada. Para isso o programa precisa de memória: a variável <code>ligado</code> guarda o estado atual.",
@@ -1450,7 +1464,8 @@ var EXPL = {
 "Ignora o repique ao soltar o botão."
 ]
 ],
-"p": "O que aconteceria se você apagasse o while? Quantas vezes o LED alternaria durante um aperto de 1 segundo?"
+"p": "O que aconteceria se você apagasse o while? Quantas vezes o LED alternaria durante um aperto de 1 segundo?",
+"a": "Sem o while, o programa não espera você soltar: enquanto o botão estiver apertado, cada volta do loop (cerca de 100 ms, por causa dos dois delay de 50 ms) vê LOW de novo e alterna o LED outra vez. Em um aperto de 1 segundo ele alterna cerca de <b>10 vezes</b>, e em qual estado fica ao soltar depende de sorte."
 },
 "c-b3a": {
 "r": "O Monitor Serial é a janela pela qual o Arduino “fala” com você. Aqui ele conta de 1 em 1 s e escreve a contagem na tela do PC. É a sua principal ferramenta para descobrir o que o programa está fazendo.",
@@ -1480,7 +1495,8 @@ var EXPL = {
 "Uma linha por segundo. Sem isso, a tela se encheria de números em altíssima velocidade."
 ]
 ],
-"p": "Qual valor aparece na quinta linha? (A primeira mostra 0.)"
+"p": "Qual valor aparece na quinta linha? (A primeira mostra 0.)",
+"a": "A quinta linha mostra <b>4</b>: as linhas mostram 0, 1, 2, 3 e 4. O valor é impresso antes de ser aumentado."
 },
 "c-b3": {
 "r": "Conta quantos apertos o botão recebeu, mostra a contagem no Serial e pisca o LED 3 vezes a cada múltiplo de 5. Junta três ideias: variável que acumula, laço <code>for</code> e o operador resto (<code>%</code>).",
@@ -1514,7 +1530,8 @@ var EXPL = {
 "Uma piscada completa: acende 150 ms, apaga 150 ms."
 ]
 ],
-"p": "No aperto número 10, o que aparece no Serial e o que o LED faz? E no aperto 7?"
+"p": "No aperto número 10, o que aparece no Serial e o que o LED faz? E no aperto 7?",
+"a": "No aperto 10: aparece <code>Apertos: 10</code> e o LED pisca 3 vezes (10 dividido por 5 tem resto 0). No aperto 7: aparece <code>Apertos: 7</code> e o LED não pisca (resto 2)."
 },
 "c-b4a": {
 "r": "Primeira leitura <b>analógica</b>. O potenciômetro é um resistor ajustável que entrega ao pino A0 qualquer tensão entre 0 V e 5 V. O Arduino converte essa tensão em um número de 0 a 1023, e você vê o número mudar ao girar o botão.",
@@ -1536,7 +1553,8 @@ var EXPL = {
 "5 leituras por segundo: o suficiente para você ler na tela."
 ]
 ],
-"p": "Com o potenciômetro todo para um lado e depois todo para o outro, que valores você espera? E no meio?"
+"p": "Com o potenciômetro todo para um lado e depois todo para o outro, que valores você espera? E no meio?",
+"a": "Num extremo o valor fica perto de <b>0</b> e no outro perto de <b>1023</b>; no meio, perto de <b>512</b>. Os valores raramente chegam exatamente a 0 ou 1023 por causa de ruído e da tolerância do potenciômetro."
 },
 "c-b4": {
 "r": "O potenciômetro controla o <b>brilho</b> do LED. O Arduino lê 0 a 1023, converte para 0 a 255 e usa PWM para variar o brilho. Um pino digital só tem 0 V ou 5 V; o PWM simula valores intermediários ligando e desligando muito rápido.",
@@ -1566,7 +1584,8 @@ var EXPL = {
 "20 atualizações por segundo: parece contínuo."
 ]
 ],
-"p": "Qual valor de brilho o programa calcula quando o potenciômetro lê 512?"
+"p": "Qual valor de brilho o programa calcula quando o potenciômetro lê 512?",
+"a": "map(512, 0, 1023, 0, 255) dá 512 × 255 ÷ 1023 ≈ 127,6, e como map trabalha com inteiros o resultado é <b>127</b>. Ou seja, cerca de metade do brilho máximo."
 },
 "c-b5a": {
 "r": "Primeiro som. O buzzer passivo vibra na frequência que o Arduino mandar, e <code>tone()</code> gera essa onda. Frequência é altura do som: mais Hz, som mais agudo. (Se o seu buzzer for <b>ativo</b>, ele tem tom fixo: o tone() só liga e desliga.)",
@@ -1584,7 +1603,8 @@ var EXPL = {
 "Pausa de 1 s. Resultado: um bipe por segundo (200 ms de som e 800 ms de silêncio)."
 ]
 ],
-"p": "O que muda no som se você trocar 1000 por 2000? E se trocar o 200 por 800?"
+"p": "O que muda no som se você trocar 1000 por 2000? E se trocar o 200 por 800?",
+"a": "Com 2000 o som fica <b>mais agudo</b> (frequência maior, o dobro). Com 800 no lugar do 200, o bipe dura 800 ms e fica quase contínuo, já que o delay(1000) deixa só 200 ms de silêncio."
 },
 "c-b5b": {
 "r": "Toca as 8 notas da escala de dó maior. Cada nota musical é uma frequência. Guardar as frequências em uma <b>lista (array)</b> e percorrer com um <code>for</code> evita escrever 8 vezes o mesmo comando.",
@@ -1610,7 +1630,8 @@ var EXPL = {
 "Pausa antes de repetir a escala."
 ]
 ],
-"p": "Como você tocaria a escala de trás para a frente? Dica: o que muda no for?"
+"p": "Como você tocaria a escala de trás para a frente? Dica: o que muda no for?",
+"a": "Percorra o array de trás para a frente: <code>for (int i = 7; i &gt;= 0; i--)</code>. O i começa em 7 (última posição), continua enquanto for maior ou igual a 0 e diminui 1 a cada volta."
 },
 "c-b5": {
 "r": "Une botão e buzzer: ao apertar, toca “ding-dong” (duas notas). Mostra que um programa útil combina <b>entrada</b> (botão), <b>decisão</b> (if) e <b>saída</b> (som).",
@@ -1636,7 +1657,8 @@ var EXPL = {
 "Garante que o som pare."
 ]
 ],
-"p": "Se você segurar o botão apertado, a campainha toca uma vez só ou repete? Por quê?"
+"p": "Se você segurar o botão apertado, a campainha toca uma vez só ou repete? Por quê?",
+"a": "<b>Repete.</b> Enquanto o botão ficar apertado, o if continua verdadeiro em toda volta do loop; a campainha toca “ding-dong” de novo e de novo, sem pausa além dos delays. Para tocar uma vez por aperto, é preciso esperar o botão soltar, como no B2."
 },
 "c-b6a": {
 "r": "O LM35 é um sensor de temperatura que entrega <b>10 mV por grau Celsius</b>. O Arduino mede a tensão, calcula a temperatura e mostra no Serial. A média de 10 leituras reduz o “ruído”, as pequenas oscilações de cada medição.",
@@ -1662,7 +1684,8 @@ var EXPL = {
 "O segundo argumento limita a 1 casa decimal."
 ]
 ],
-"p": "Se a média das leituras for 62, qual é a temperatura? (62 × 5 ÷ 1023 × 100)"
+"p": "Se a média das leituras for 62, qual é a temperatura? (62 × 5 ÷ 1023 × 100)",
+"a": "62 × 5 ÷ 1023 = 0,303 V; × 100 = <b>cerca de 30,3 °C</b>."
 },
 "c-b6": {
 "r": "Liga um alarme (LED e buzzer) quando a temperatura passa de 30 °C e só o desliga quando cai abaixo de 29 °C. Essa folga de 1 °C se chama <b>histerese</b> e evita que o alarme “pipoque”, ligando e desligando sem parar quando a temperatura oscila perto do limite.",
@@ -1692,7 +1715,8 @@ var EXPL = {
 "Mostra o estado no Serial: ótimo para ver a histerese acontecendo."
 ]
 ],
-"p": "A temperatura sobe a 30,5 °C e depois cai para 29,5 °C. O alarme continua ligado ou desliga? E aos 28,9 °C?"
+"p": "A temperatura sobe a 30,5 °C e depois cai para 29,5 °C. O alarme continua ligado ou desliga? E aos 28,9 °C?",
+"a": "A 30,5 °C o alarme liga. Ao cair para 29,5 °C <b>continua ligado</b>: o valor não é maior que 30 nem menor que 29, então nenhum if muda o estado. Só aos 28,9 °C (menor que 29) ele desliga. Essa zona entre 29 e 30 é a histerese."
 }
 };
 </script>
@@ -3505,7 +3529,7 @@ function explHTML(id){
   h += '<table><tr><th>Trecho do código</th><th>O que acontece e por quê</th></tr>';
   e.b.forEach(function(r){ h += '<tr><td><code>'+esc(r[0])+'</code></td><td>'+r[1]+'</td></tr>'; });
   h += '</table>';
-  if (e.p) h += '<div class="chk"><b>Antes de rodar, preveja:</b> '+e.p+'</div>';
+  if (e.p) h += '<div class="chk"><b>Antes de rodar, preveja:</b> '+e.p+(e.a?'<details class="exres"><summary>Ver a resposta (tente antes de abrir)</summary><div class="ans show">'+e.a+'</div></details>':'')+'</div>';
   return h + '</details>';
 }
 function codeText(id){ var el = document.getElementById(id); return el ? eqTx(el.textContent.replace(/^\n/,"")) : ""; }
@@ -4349,7 +4373,7 @@ document.addEventListener("click", function(e){
 
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (explicação do que cada código faz)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (respostas das perguntas dos códigos)</footer>
 <script src="/disciplinas/aparencia.js"></script>
 <script>window.PORTAL_PASTA="ardunet-lab";</script>
 <script src="/disciplinas/config.js"></script>
