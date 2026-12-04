@@ -84,6 +84,13 @@ svg{max-width:100%;height:auto}
 [id^="st-"]{scroll-margin-top:84px}
 .faz-alvo{outline:3px solid #E8892B;outline-offset:3px;transition:outline-color .6s}
 @media (max-width:600px){.faz-b{padding:0 10px 10px 12px}.faz-c{display:none}}
+.eq-op{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.eq-b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:56px;padding:10px 12px;border-radius:12px;border:2px solid var(--line,#d6dde6);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
+.eq-b small{color:var(--mut,#5b6b7c);font-size:.85rem}
+.eq-b.on{border-color:#1F7A45;background:#E8F5EC;color:#0B1F3B}.eq-b.on small{color:#1F4F33}
+.eq-faixa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:12px;border:2px solid #1F7A45;background:#E8F5EC;color:#0B1F3B;font-size:.95rem}
+.eq-faixa .b{margin-left:auto;padding:4px 12px;min-height:32px}
+@media print{.eq-faixa .b,#eq-card{display:none}}
 </style>
 <script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
 </head>
@@ -1842,6 +1849,7 @@ var FERR = [
 function ferrDone(){ var n = 0; FERR.forEach(function(f){ if (S.ferr[f.id]) n++; }); return n; }
 function renderFerr(){
   var h = '<div class="card"><h2>Ferramentas do laboratório</h2><p>Passo a passo para instalar e usar cada ferramenta, com o que deve aparecer na tela e o que fazer quando algo dá errado. Teste todas <b>antes</b> da primeira aula prática e marque as que já funcionam no seu PC.</p><div class="pill">Testadas: '+ferrDone()+' de '+FERR.length+'</div><div class="nav-pb" style="height:6px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(ferrDone()/FERR.length*100)+'%;background:var(--ok)"></i></div></div>';
+  h += eqCard();
   FERR.forEach(function(f,i){
     h += '<details class="card"'+(i===0?' open':'')+'><summary style="cursor:pointer;font-weight:700;font-size:1.05rem">'+(i+1)+' · '+esc(f.nome)+' <span class="pill">'+esc(f.tag)+'</span>'+(S.ferr[f.id]?' <span class="pill" style="color:var(--ok)">testado ✓</span>':'')+'</summary><div style="margin-top:10px">';
     h += '<p>'+esc(f.oque)+'</p><h3>Onde você usa</h3><ul class="clean">'+f.uso.map(function(u){return '<li>'+esc(u)+'</li>';}).join('')+'</ul>';
@@ -2194,9 +2202,9 @@ function vM0Check(){
   var mac = v.mac.toUpperCase().replace(/[-\s]/g,":");
   var mk = v.mask.replace(/\s/g,"");
   var r = [
-   {ok:v.ip === "192.168.50.100",t:"IP do Arduino: 192.168.50.100",h:"Regra: 192.168.50.10N. Para o módulo 0, N = 0, então o final é .100."},
-   {ok:mac === "DE:AD:BE:EF:FE:00",t:"MAC do Arduino: DE:AD:BE:EF:FE:00",h:"Os cinco primeiros bytes são DE:AD:BE:EF:FE e o último é o número do módulo (00)."},
-   {ok:v.pc === "192.168.50.10",t:"IP do PC: 192.168.50.10",h:"O PC usa o final .10, na mesma rede 192.168.50.x."},
+   {ok:v.ip === eqTx("192.168.50.100"),t:eqTx("IP do Arduino: 192.168.50.100"),h:eqTx("Regra: 192.168.50.10N. Para o módulo 0, N = 0, então o final é .100.")},
+   {ok:mac === eqTx("DE:AD:BE:EF:FE:00"),t:eqTx("MAC do Arduino: DE:AD:BE:EF:FE:00"),h:"Os cinco primeiros bytes são DE:AD:BE:EF:FE e o último é o número do módulo (00)."},
+   {ok:v.pc === eqPC(),t:"IP do PC: "+eqPC(),h:eqTx("O PC usa o final .10, na mesma rede 192.168.50.x.")},
    {ok:mk === "255.255.255.0" || mk === "/24" || mk === "24",t:"Máscara: 255.255.255.0 (/24)",h:"Os três primeiros números iguais indicam a mesma rede: máscara 255.255.255.0, ou /24."}
   ];
   VS.r0 = r; var st = vState(); st.tent++; if (r.every(function(x){ return x.ok; })) st.ok = true; save();
@@ -2348,6 +2356,7 @@ function mapaStatus(r){
 function mapaRefresh(){ for (var r = 0; r < MAPA_N; r++) { var e = document.querySelector('[data-mst="' + r + '"]'); if (e) e.textContent = mapaStatus(r); } }
 function renderMapa(){
   var h = '<div class="card"><h2>Mapa de bancada e registro da turma</h2><p>Anote aqui os endereços reais da sua turma. O site avisa se um IP ou MAC se repete dentro da mesma bancada e se o valor foge do plano. Os dados ficam salvos neste navegador.</p>' + printBtn() + '</div>';
+  h += eqCard();
   h += '<div class="card"><h3>Plano de referência (192.168.50.0/24)</h3><table><tr><th>Equipamento</th><th>IP</th><th>MAC</th></tr><tr><td>Roteador TP-Link TL-WR829N</td><td>192.168.50.1</td><td>na etiqueta do roteador</td></tr><tr><td>PC da bancada</td><td>192.168.50.10</td><td>do próprio PC</td></tr>' + MODS.map(function(m){ return '<tr><td>Módulo ' + m.n + ' — ' + m.curto + '</td><td>192.168.50' + m.ip + '</td><td>DE:AD:BE:EF:FE:0' + m.n + '</td></tr>'; }).join("") + '</table></div>';
   h += '<div class="card"><h3>Mapa da bancada (anote os valores reais)</h3><svg viewBox="0 0 720 250" role="img" aria-label="Mapa da bancada para anotar IPs e MACs"><rect x="285" y="20" width="150" height="50" rx="10" fill="#0e7490"/><text x="360" y="42" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Switch</text><text x="360" y="60" text-anchor="middle" fill="#cffafe" font-size="11">rede isolada da bancada</text>';
   h += '<line x1="285" y1="45" x2="170" y2="130" stroke="currentColor" stroke-width="2"/><line x1="435" y1="45" x2="550" y2="130" stroke="currentColor" stroke-width="2"/>';
@@ -2584,7 +2593,58 @@ function wiringSVG(m){
   return s + '</svg>';
 }
 
-function codeText(id){ var el = document.getElementById(id); return el ? el.textContent.replace(/^\n/,"") : ""; }
+
+/* ---------- Modo equipe: duas equipes no mesmo roteador (sem switch) ---------- */
+function EQ(){ return (S.eq === 1 || S.eq === 2) ? S.eq : 0; }
+function eqPC(){ return "192.168.50." + (EQ() ? "1" + EQ() : "10"); }
+function eqTx(s){
+  var e = EQ(); if (!e || !s) return s;
+  s = s.replace(/Cada bancada tem seu próprio switch, então bancadas diferentes podem usar os mesmos IPs sem problema\./g, "As duas equipes estão na mesma rede (um roteador para as duas), por isso cada equipe usa os próprios números: o final 1" + e + " é da Equipe " + e + ".");
+  s = s.replace(/192\.168\.50\.10([0-7N])?(?![0-9])/g, function(_, d){ return "192.168.50.1" + e + (d || ""); });
+  s = s.replace(/(168,\s*50,\s*)10([0-7])?(?![0-9])/g, function(_, a, d){ return a + "1" + e + (d || ""); });
+  s = s.replace(/0xFE,(\s*)0x0([0-7N])/g, "0xFE,$1" + "0x" + e + "$2");
+  s = s.replace(/FE:0([0-7N])/g, "FE:" + e + "$1");
+  s = s.replace(/(^|[^\w.\/])\.10([0-7])?(?![0-9])/g, function(_, p, d){ return p + ".1" + e + (d || ""); });
+  s = s.replace(/\blab\/(?!eq\d)/g, "lab/eq" + e + "/");
+  s = s.replace(/arduino-lab0/g, "arduino-eq" + e + "-lab0");
+  s = s.replace(/módulo 0 usa 100/g, "módulo 0 usa 1" + e + "0");
+  s = s.replace(/a uma porta do switch/g, "à porta LAN" + e + " do roteador");
+  s = s.replace(/Gateway em branco/g, "Gateway 192.168.50.1 e DNS 192.168.50.1 (no adaptador Wi-Fi ligado ao roteador)");
+  s = s.replace(/\bao switch( da bancada)?/g, "à porta LAN" + e + " do roteador");
+  return s;
+}
+function eqApply(){
+  var main = document.getElementById("main"); if (!main) return;
+  if (EQ()) {
+    var w = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, { acceptNode: function(t){ return t.parentNode.closest("[data-noeq]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), n, l = [];
+    while ((n = w.nextNode())) l.push(n);
+    l.forEach(function(t){ var v = eqTx(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; });
+    Array.prototype.forEach.call(main.querySelectorAll("[placeholder]"), function(i){ i.setAttribute("placeholder", eqTx(i.getAttribute("placeholder"))); });
+    if (MODS.some(function(m){ return m.id === CUR; }) || CUR === "basico") {
+      var b = document.createElement("div"); b.className = "eq-faixa";
+      b.innerHTML = '<b>Equipe ' + EQ() + '</b> · roteador compartilhado · PC <code>' + eqPC() + '</code> · Arduino <code>192.168.50.1' + EQ() + 'N</code> · tópicos <code>lab/eq' + EQ() + '/</code> <button class="b" data-go="home">Trocar</button>';
+      main.insertBefore(b, main.firstChild);
+    }
+  }
+}
+function eqCard(){
+  var e = EQ();
+  var op = [[0,"Bancada com roteador próprio","Padrão: PC .10 e Arduino .10N."],[1,"Equipe 1 (roteador compartilhado)","PC .11 · Arduino .11N · porta LAN1"],[2,"Equipe 2 (roteador compartilhado)","PC .12 · Arduino .12N · porta LAN2"]];
+  var h = '<div class="card noprint" id="eq-card" data-noeq><h3>Como está a rede da sua equipe?</h3><p style="margin-top:0">Escolha uma vez por computador. O passo a passo, os pontos de verificação e o código passam a mostrar os endereços certos da sua equipe.</p><div class="eq-op">';
+  op.forEach(function(o){ h += '<button type="button" class="eq-b' + (e === o[0] ? ' on' : '') + '" data-eq="' + o[0] + '" aria-pressed="' + (e === o[0]) + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; });
+  h += '</div>';
+  if (e) {
+    h += '<div class="info" style="margin-top:12px"><b>Ligação com um roteador para duas equipes (sem switch)</b><ol style="margin:6px 0 0">' +
+      '<li>O roteador TL-WR829N tem 2 portas LAN: o Arduino da <b>Equipe 1</b> vai na <b>LAN1</b> e o da <b>Equipe 2</b> na <b>LAN2</b>. A porta WAN fica para a Internet (módulo 4).</li>' +
+      '<li>O PC de cada equipe entra no <b>Wi-Fi do roteador</b>. No adaptador <b>Wi-Fi</b>, configure o IP fixo: Equipe 1 <code>192.168.50.11</code>, Equipe 2 <code>192.168.50.12</code>; máscara <code>255.255.255.0</code>; gateway e DNS <code>192.168.50.1</code>.</li>' +
+      '<li>No Wireshark, capture na interface <b>Wi-Fi</b>. Para ver só a sua equipe, use o filtro <code>ip.addr == ' + eqPC() + '</code>.</li>' +
+      '<li>No roteador, deixe o <b>isolamento de clientes Wi-Fi (AP Isolation)</b> desligado e o DHCP de <code>.200</code> a <code>.249</code>.</li>' +
+      '<li>PC sem Wi-Fi? Sem switch não há porta para os 4 cabos: use um adaptador Wi-Fi USB ou revezem a porta LAN.</li></ol></div>' +
+      '<div class="warn" style="margin-top:8px">A rede agora é compartilhada: nunca desligue nem varra (nmap) o equipamento da outra equipe. Cada equipe só testa os próprios endereços.</div>';
+  }
+  return h + '</div>';
+}
+function codeText(id){ var el = document.getElementById(id); return el ? eqTx(el.textContent.replace(/^\n/,"")) : ""; }
 
 function tabPassos(m){
   var h = '<div class="card"><h3>Objetivos</h3><ul class="clean">'+m.obj.map(function(o){return '<li>'+o+'</li>';}).join("")+'</ul><h3>Materiais</h3><ul class="clean">'+m.mat.map(function(o){return '<li>'+o+'</li>';}).join("")+'</ul></div>';
@@ -2798,6 +2858,7 @@ MODS.forEach(function(m,i){ NODES.push({id:m.id,x:20+i*88,y:290,t:"M"+m.n,s:"192
 
 function renderHome(){
   var h = '<div class="card"><h2>Bem-vindo ao laboratório</h2><p>Estes 8 módulos transformam o <b>Arduino Uno + Ethernet Shield</b> em um host de rede para estudar protocolos, monitoramento, IoT e segurança da informação. Cada módulo começa com a montagem do Uno e a prática em sala e segue com passo a passo com pontos de verificação, esquema de ligação, código comentado, testes, caderno, ilustrações dos componentes, diagramas de sequência dos protocolos, mais de 35 questões (flashcards, V ou F, caderno e quiz de múltipla escolha) e dois problemas PBL.</p><div class="info"><b>Primeira vez com protoboard, IDE ou Wireshark?</b> Abra o guia <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="guia">Antes de começar</button>: segurança, protoboard, resistor, IDE, IP fixo, Wireshark e método para achar erros.</div><div class="info"><b>Nunca usou Arduino?</b> Comece pelo <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="basico">Arduino Básico</button>: 6 aulas guiadas (LED, botão, Monitor Serial, potenciômetro, buzzer e LM35) antes dos módulos de rede.</div><div class="warn">O Uno R3 <b>não</b> tem rede nativa: usamos o Ethernet Shield (W5100/W5500). Alternativas: Arduino Uno R4 WiFi (biblioteca WiFiS3) ou ESP32 — a lógica dos módulos se mantém, mas a biblioteca de rede muda.</div><div class="info"><b>Rede de cada bancada:</b> o roteador <b>TP-Link TL-WR829N</b> (192.168.50.1) liga uma porta LAN a um <b>switch de 5 ou 8 portas</b>, onde ficam o PC (.10) e o Arduino (.100 a .107). O roteador tem só <b>2 portas LAN</b>, por isso o switch. A porta WAN só vai à Internet no módulo 4. Configuração passo a passo em <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="ferr">Ferramentas</button>.</div></div>';
+  h += eqCard();
   h += '<div class="card"><h3>Mapa da rede do laboratório (clique nos nós)</h3><svg viewBox="0 0 720 360" id="map" role="img" aria-label="Topologia do laboratório">';
   NODES.forEach(function(n){ if (n.id !== "sw") h += '<line x1="'+(n.x+((n.id==="pc"||n.id==="rt")?40:35))+'" y1="'+(n.y+((n.id==="pc"||n.id==="rt")?44:0))+'" x2="400" y2="150" stroke="currentColor" opacity=".35" stroke-width="2"/>'; });
   NODES.forEach(function(n){
@@ -2829,6 +2890,7 @@ function render(){
   else if (CUR === "basico") renderBasico();
   else if (CUR === "integ") renderInteg();
   else renderModule(MODS.filter(function(m){return m.id===CUR;})[0]);
+  eqApply();
 }
 
 document.addEventListener("click", function(e){
@@ -2839,6 +2901,7 @@ document.addEventListener("click", function(e){
   if ((el = t.closest("[data-vd]"))) { if (VS.tool === "del") vDel(parseInt(el.getAttribute("data-vd"),10)); return; }
   if ((el = t.closest("[data-va]"))) { vAct(el.getAttribute("data-va")); return; }
   if ((el = t.closest("[data-go]"))) { CUR = el.getAttribute("data-go"); TAB = "pratica"; render(); window.scrollTo(0,0); return; }
+  if ((el = t.closest("[data-eq]"))) { S.eq = parseInt(el.getAttribute("data-eq"),10) || 0; save(); var y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if ((el = t.closest("[data-ir]"))) { var alvo = "st-" + el.getAttribute("data-ir"); TAB = "passos"; render(); var se = document.getElementById(alvo); if (se) { se.scrollIntoView({behavior:"smooth", block:"start"}); se.classList.add("faz-alvo"); setTimeout(function(){ se.classList.remove("faz-alvo"); }, 2200); } return; }
   if ((el = t.closest("[data-tab]"))) { TAB = el.getAttribute("data-tab"); render(); return; }
   if ((el = t.closest("[data-node]"))) { var n = NODES.filter(function(x){return x.id===el.getAttribute("data-node");})[0]; document.getElementById("nodeinfo").innerHTML = "<b>"+n.t+"</b> — "+n.s+"<br>"+n.d; return; }
