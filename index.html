@@ -103,6 +103,7 @@ svg{max-width:100%;height:auto}
 .b3d-x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#0B1F3B}
 .b3d-leg{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(11,31,59,.9);color:#fff;font-size:14px;line-height:1.4}
 .b3d-leg b{color:#fff}.b3d-n{display:inline-flex;min-width:24px;height:24px;padding:0 6px;margin-right:8px;border-radius:12px;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;vertical-align:middle}
+.a0g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.a0c{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}.a0c p{margin:6px 0;font-size:.92rem}.a0c .step{margin:6px 0 0}
 .m3-modo{display:flex;gap:8px;margin:2px 0 10px}.m3-modo button[aria-pressed=true]{box-shadow:0 3px 0 var(--acc2,#CD191E)}#map3d{height:min(68vh,560px)}.b3d-bar button[aria-pressed=false]{background:#e5e7eb;border-color:#6b7280;color:#374151}.b3d-bar button:first-child[aria-pressed]{background:#1F7A45}.m3-k{display:inline-flex;gap:10px;margin-left:6px;vertical-align:middle;white-space:nowrap}.m3-k i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 0;vertical-align:baseline}.b3d-info .m3-ip{font:600 13px ui-monospace,monospace;color:#1F4F33;margin-bottom:4px}.b3d-info .m3-e{margin-top:6px;font-size:13px}.b3d-abrir{margin-top:8px;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:#1F7A45;color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer}@media (max-width:600px){#map3d{height:72vh}.m3-k{display:flex;margin:4px 0 0}}
 @media (max-width:600px){.b3d{height:70vh}.b3d-info{left:10px;right:10px;max-width:none;top:auto;bottom:86px}.b3d-bar button{min-height:36px;padding:0 9px;font-size:12.5px}}
 @media print{.b3d{display:none}}
@@ -1730,6 +1731,7 @@ var S = {steps:{}, vf:{}, notes:{}, cad:{}, mcq:{}, integ:{chk:{},rub:{}}, prat:
 try { var raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 if (!S.integ) S.integ = {chk:{},rub:{}};
 if (!S.prat) S.prat = {};
+if (!S.a0) S.a0 = {m:{}, chk:false};
 if (!S.sub) S.sub = {};
 if (!S.ferr) S.ferr = {};
 if (!S.v2) { S.steps = {}; S.v2 = 1; }
@@ -3296,7 +3298,7 @@ function onMapa(e){
 document.addEventListener("input", onMapa);
 document.addEventListener("change", onMapa);
 
-var TABS = [["pratica","Prática em sala"],["montagem","Montagem virtual"],["folha","Folha de bancada"],["passos","Passo a passo"],["imagens","Imagens"],["esquema","Esquema"],["rede","Diagrama da rede"],["b3d","Bancada 3D"],["codigo","Código"],["testes","Testes e erros"],["caderno","Caderno"],["flash","Flashcards"],["vf","V ou F"],["quiz","Quiz"],["pbl","PBL"]];
+var TABS = [["aula0","Aula 0 · Peças"],["pratica","Prática em sala"],["montagem","Montagem virtual"],["folha","Folha de bancada"],["passos","Passo a passo"],["imagens","Imagens"],["esquema","Esquema"],["rede","Diagrama da rede"],["b3d","Bancada 3D"],["codigo","Código"],["testes","Testes e erros"],["caderno","Caderno"],["flash","Flashcards"],["vf","V ou F"],["quiz","Quiz"],["pbl","PBL"]];
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function modProg(m){
@@ -3845,6 +3847,83 @@ function lab3dSync(){
   import("./lab3d.js").then(function(mod){ LAB3D = mod; if (document.getElementById("b3d-palco") === el) mod.montar(el, lab3dSpec(m)); })
     .catch(function(){ el.innerHTML = '<div class="b3d-aviso">Não foi possível carregar a bancada 3D. Verifique a conexão ou baixe o ArduNet Lab para uso offline.</div>'; });
 }
+/* ---------- Aula 0: reconhecimento das peças, mini-lab e prática básica (módulo 0) ---------- */
+var A0PECAS = [
+ {k:"uno",n:"Arduino Uno",f:"É o “cérebro” do módulo: guarda e executa o seu programa e controla os pinos.",r:"Na rede ele será um host (IP .10N), mas só depois de receber o shield.",c:"Não encoste nos pinos com a placa ligada nem apoie em metal. O USB costuma ser o chip CH340."},
+ {k:"shield",n:"Ethernet Shield",f:"Placa que encaixa sobre o Uno e dá a ele uma porta de rede (chip W5100).",r:"É ele que fala ARP, ICMP e TCP; o Uno só conversa com ele pelo barramento SPI.",c:"Encaixe com o USB desligado e sem entortar pinos. Ele usa D10, D4 e D11–D13."},
+ {k:"usb",n:"Cabo USB-B",f:"Leva o programa do PC até a placa e também a alimenta.",r:"Não faz parte da rede: serve para programar e para ler o Monitor Serial.",c:"Alguns cabos só carregam energia. Se a porta COM não aparece, troque o cabo."},
+ {k:"rj45",n:"Cabo de rede RJ45",f:"Liga o shield a uma porta do switch.",r:"É a camada 1 (física) do laboratório. O LED de link do shield mostra se há conexão.",c:"Encaixe até ouvir o clique. Cabos rachados dão falha intermitente."},
+ {k:"switch",n:"Switch",f:"Interliga os módulos e o PC; aprende qual MAC está em cada porta.",r:"Camada 2: entrega o quadro só à porta do destino.",c:"Use as portas LAN do switch, não a porta WAN do roteador."},
+ {k:"rot",n:"Roteador (TP-Link TL-WR829N)",f:"Dá o endereço de gateway (192.168.50.1) e acesso à Internet quando necessário.",r:"Camada 3. Só tem 2 portas LAN, por isso o switch fica no meio.",c:"A porta WAN só é ligada à Internet quando o módulo 4 pedir."},
+ {k:"proto",n:"Protoboard",f:"Placa com furos para montar circuitos sem solda.",r:"Não é rede: é onde ficam LED, resistor e botão.",c:"Os furos de cada coluna (a–e e f–j) estão ligados entre si; os trilhos laterais correm no sentido do comprimento."},
+ {k:"led",n:"LED",f:"Diodo que emite luz quando passa corrente no sentido certo.",r:"Usado como sinal visual: “está online”, “houve alarme”.",c:"Perna longa é o positivo (anodo). Nunca ligue sem resistor."},
+ {k:"res",n:"Resistor 220 Ω",f:"Limita a corrente que passa pelo LED.",r:"Protege o LED e o pino do Arduino.",c:"Faixas: vermelho, vermelho, marrom (e dourado). Não tem polaridade."},
+ {k:"botao",n:"Botão (push button)",f:"Fecha o contato enquanto é apertado.",r:"Entrada do usuário: com INPUT_PULLUP, apertado lê LOW.",c:"Ligue entre o pino e o GND. As pernas do mesmo lado já estão unidas por dentro."},
+ {k:"jump",n:"Jumpers (fios)",f:"Fios com ponta rígida que ligam pinos do Uno à protoboard.",r:"Todos os componentes compartilham o GND do Arduino.",c:"Use cores: vermelho para 5 V, preto para GND, outra cor para sinal."},
+ {k:"mc38",n:"Sensor de porta MC-38 e leitor RC522",f:"Peças dos módulos 2, 5 e 6: o MC-38 detecta porta aberta e o RC522 lê cartões RFID.",r:"Só serão usadas mais adiante; hoje apenas reconheça.",c:"O RC522 funciona com 3,3 V: ligar a 5 V pode queimá-lo."}
+];
+var A0JOGO = [
+ ["Fica sobre o Uno e dá a ele uma porta de rede.","shield"],
+ ["Limita a corrente para o LED não queimar.","res"],
+ ["A perna longa é o positivo (anodo).","led"],
+ ["Interliga os módulos e aprende o MAC de cada porta.","switch"],
+ ["Executa o programa; é o “cérebro” do módulo.","uno"],
+ ["Permite montar o circuito sem soldar.","proto"],
+ ["Leva o programa do PC à placa e também a alimenta.","usb"],
+ ["Liga o shield a uma porta do switch.","rj45"],
+ ["Tem o endereço de gateway 192.168.50.1.","rot"],
+ ["Ao ser apertado, fecha o contato e o pino lê LOW.","botao"]
+];
+var A0LAB = [
+ "Com o USB desconectado, toque numa estrutura metálica aterrada para descarregar a eletricidade estática.",
+ "Ligue só o Uno ao PC pelo cabo USB. O LED ON acendeu? Em Ferramentas › Porta apareceu uma porta COM? (Se não, veja o passo do driver CH340.)",
+ "Desconecte o USB. Alinhe os pinos do shield com os headers do Uno e encaixe sem entortar.",
+ "Ligue o cabo RJ45 do shield ao switch e outro do PC ao switch. Os LEDs de link acenderam?",
+ "Ligue o USB de novo e localize na sua bancada: LED ON, LED L (pino 13), LED de link do shield, porta USB e porta RJ45.",
+ "Desenhe a bancada no caderno e escreva o nome e a função de 5 peças."
+];
+var A0PRAT = [
+ {id:"c-b1a",t:"Blink com o LED da placa",m:"Sem montar nada: carregue o código e veja o LED L piscar.",v:"O LED L pisca a cada 1 s."},
+ {id:"c-b1",t:"Pisca-pisca com LED externo",m:"Monte na protoboard: pino 6 → resistor 220 Ω → perna longa do LED; perna curta → GND. Com o USB desligado.",v:"O LED externo pisca a cada 0,5 s."},
+ {id:"c-b2",t:"Botão acende o LED",m:"Acrescente o botão entre o pino 3 e o GND (com o USB desligado).",v:"O LED acende só enquanto o botão está apertado."}
+];
+function a0Total(){ return A0PECAS.length + A0LAB.length + A0PRAT.length + 4; }
+function a0Feitos(){ var n = 0, i; for (i = 0; i < A0PECAS.length; i++) if (S.prat["a0_find"+i]) n++; for (i = 0; i < A0LAB.length; i++) if (S.prat["a0_lab"+i]) n++; for (i = 0; i < A0PRAT.length; i++) if (S.prat["a0_pr"+i]) n++; for (i = 0; i < 4; i++) if (S.prat["a0_fim"+i]) n++; return n; }
+function a0Chk(key, texto){ return '<label class="step'+(S.prat[key]?" done":"")+'" style="cursor:pointer;margin:6px 0"><input type="checkbox" data-prat="'+key+'" '+(S.prat[key]?"checked":"")+' style="width:18px;height:18px;flex:none"><span>'+texto+'</span></label>'; }
+function tabAula0(m){
+  var t = a0Total(), f = a0Feitos(), i, h;
+  h = '<div class="card"><span class="pill">Aula 0</span><span class="pill">3 h</span><span class="pill">Sem conhecimento prévio</span><h3>Reconhecimento, mini-lab e prática básica</h3><p>Antes de mexer na rede, vamos <b>conhecer cada peça</b> da bancada, montar o conjunto sem escrever código e fazer três práticas simples com Arduino. Ao final você sabe nomear as peças, ligar o hardware e fazer um LED responder a um botão.</p>';
+  h += '<div style="height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+Math.round(100*f/t)+'%;background:var(--ok)"></div></div><div class="info">Progresso da Aula 0: <b>'+f+'</b> de '+t+' itens.</div>';
+  h += '<table><tr><th>Tempo</th><th>Etapa</th></tr><tr><td>0:00–0:40</td><td>1. Reconhecimento das peças</td></tr><tr><td>0:40–1:00</td><td>2. Jogo de associação</td></tr><tr><td>1:00–1:40</td><td>3. Mini-lab: montar o conjunto (sem código)</td></tr><tr><td>1:40–2:40</td><td>4. Prática básica: 3 códigos</td></tr><tr><td>2:40–3:00</td><td>5. Fecho e lista de conferência</td></tr></table></div>';
+  h += '<div class="card"><h3>1. Reconhecimento das peças</h3><p class="info" style="margin-top:0">Pegue cada peça na bancada, leia o cartão e marque <b>Encontrei</b>. Para ver ilustrações, use a aba <b>Imagens</b>.</p><div class="a0g">';
+  A0PECAS.forEach(function(p,j){ h += '<div class="a0c"><b>'+(j+1)+'. '+p.n+'</b><p><b>O que faz:</b> '+p.f+'</p><p><b>Na rede/no circuito:</b> '+p.r+'</p><p><b>Cuidado:</b> '+p.c+'</p>'+a0Chk("a0_find"+j,"Encontrei esta peça")+'</div>'; });
+  h += '</div></div>';
+  h += '<div class="card"><h3>2. Jogo de associação</h3><p class="info" style="margin-top:0">Escolha a peça que combina com cada frase e toque em <b>Conferir</b>.</p>';
+  var chk = !!(S.a0 && S.a0.chk), acertos = 0;
+  A0JOGO.forEach(function(q,j){
+    var sel = S.a0 && S.a0.m ? S.a0.m[j] : "", ok = sel === q[1];
+    if (ok) acertos++;
+    h += '<div class="q" style="margin:8px 0"><div>'+(j+1)+'. '+q[0]+'</div><select data-a0m="'+j+'" aria-label="Peça para a frase '+(j+1)+'" '+(chk?"disabled":"")+' style="margin-top:6px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;max-width:100%"><option value="">Escolha a peça...</option>';
+    A0PECAS.forEach(function(p){ h += '<option value="'+p.k+'"'+(sel===p.k?" selected":"")+'>'+p.n+'</option>'; });
+    h += '</select>';
+    if (chk) { var cor = A0PECAS.filter(function(p){ return p.k === q[1]; })[0]; h += '<div class="res '+(ok?"ok":"no")+'" style="margin-top:6px">'+(ok?"Correto!":"Quase. A resposta é: "+cor.n+".")+'</div>'; }
+    h += '</div>';
+  });
+  h += chk ? '<div class="info">Você acertou <b>'+acertos+'</b> de '+A0JOGO.length+'. <button class="b g" data-a0reset="1">Refazer</button></div>' : '<button class="b" data-a0chk="1">Conferir</button>';
+  h += '</div>';
+  h += '<div class="card"><h3>3. Mini-lab: montar o conjunto (sem código)</h3><div class="warn">Regra de ouro: <b>desligue o USB antes de encaixar ou desencaixar qualquer coisa</b>. Se algo esquentar, cheirar a queimado ou fumaçar, desconecte e chame o professor.</div>';
+  A0LAB.forEach(function(t2,j){ h += a0Chk("a0_lab"+j,t2); });
+  h += '</div>';
+  h += '<div class="card"><h3>4. Prática básica</h3><p class="info" style="margin-top:0">Três códigos curtos. Em cada um: leia a explicação, <b>preveja</b> o que vai acontecer, carregue e compare. O curso de nivelamento <b>Arduino Básico</b> (menu à esquerda) aprofunda cada tema.</p>';
+  A0PRAT.forEach(function(p,j){
+    h += '<h4 style="margin:14px 0 4px">Prática '+(j+1)+': '+p.t+'</h4><p>'+p.m+'</p>'+explHTML(p.id)+'<div style="margin:8px 0"><button class="b" data-copy="'+p.id+'">Copiar código</button> <span class="info" style="display:none"></span></div><pre><code data-cod="'+p.id+'"></code></pre><div class="chk"><b>Ponto de verificação:</b> '+p.v+'</div>'+a0Chk("a0_pr"+j,"Concluí a Prática "+(j+1));
+  });
+  h += '</div>';
+  h += '<div class="card"><h3>5. Fecho e lista de conferência</h3>';
+  ["Sei dizer o nome e a função de cada peça da bancada.","Montei o shield, o cabo de rede e o switch sem ajuda.","Fiz o LED piscar e responder ao botão.","Deixei a bancada organizada e desligada."].forEach(function(t3,j){ h += a0Chk("a0_fim"+j,t3); });
+  h += '<div class="chk"><b>Mostre ao professor:</b> o LED aceso pelo botão e o cartão de peças com os 12 itens marcados. Depois siga para o <b>Passo a passo</b> do módulo 0.</div></div>';
+  return h;
+}
 function tabImagens(m){
   return '<div class="card"><h3>Componentes deste módulo</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações esquemáticas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">'+m.fig.map(figCard).join("")+'</div></div><div class="card"><h3>Diagrama de sequência: '+esc(m.seq.t)+'</h3>'+seqSVG(m.seq)+'</div>';
 }
@@ -3868,12 +3947,13 @@ function tabQuiz(m){
 
 function renderModule(m){
   var h = '<div class="card"><span class="pill">Módulo '+m.n+'</span><span class="pill">'+m.camadas+'</span><span class="pill">IP 192.168.50'+m.ip+'</span><span class="pill">'+HORAS[m.id]+' h</span><h2>'+m.nome+'</h2><p>'+m.resumo+'</p></div>';
-  h += '<div class="tabs">'+TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(TAB===t[0]?"on":"")+'">'+t[1]+((t[0]==="montagem" && S.virt && S.virt[m.id] && S.virt[m.id].ok)?" ✓":"")+'</button>';}).join("")+'</div>';
-  var f = {pratica:tabPratica, montagem:tabMontagem, folha:tabFolha, passos:tabPassos, imagens:tabImagens, quiz:tabQuiz, esquema:tabEsquema, rede:tabRede, b3d:tabB3d, codigo:tabCodigo, testes:tabTestes, caderno:tabCaderno, flash:tabFlash, vf:tabVF, pbl:tabPBL}[TAB];
+  if (TAB === "aula0" && m.id !== "m0") TAB = "pratica";
+  h += '<div class="tabs">'+TABS.filter(function(t){ return t[0] !== "aula0" || m.id === "m0"; }).map(function(t){return '<button data-tab="'+t[0]+'" class="'+(TAB===t[0]?"on":"")+'">'+t[1]+((t[0]==="montagem" && S.virt && S.virt[m.id] && S.virt[m.id].ok)?" ✓":"")+'</button>';}).join("")+'</div>';
+  var f = {aula0:tabAula0, pratica:tabPratica, montagem:tabMontagem, folha:tabFolha, passos:tabPassos, imagens:tabImagens, quiz:tabQuiz, esquema:tabEsquema, rede:tabRede, b3d:tabB3d, codigo:tabCodigo, testes:tabTestes, caderno:tabCaderno, flash:tabFlash, vf:tabVF, pbl:tabPBL}[TAB];
   h += f(m);
   document.getElementById("main").innerHTML = h;
   if (TAB === "codigo") m.codes.forEach(function(c,i){ document.getElementById("pre-"+c.id+"-"+i).textContent = codeText(c.id); });
-  if (TAB === "passos") Array.prototype.forEach.call(document.querySelectorAll("[data-cod]"), function(el){ el.textContent = codeText(el.getAttribute("data-cod")); });
+  if (TAB === "passos" || TAB === "aula0") Array.prototype.forEach.call(document.querySelectorAll("[data-cod]"), function(el){ el.textContent = codeText(el.getAttribute("data-cod")); });
 }
 
 var NODES = [
@@ -3933,6 +4013,8 @@ document.addEventListener("click", function(e){
   if ((el = t.closest("[data-eq]"))) { S.eq = parseInt(el.getAttribute("data-eq"),10) || 0; save(); var y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if ((el = t.closest("[data-ir]"))) { var alvo = "st-" + el.getAttribute("data-ir"); TAB = "passos"; render(); var se = document.getElementById(alvo); if (se) { se.scrollIntoView({behavior:"smooth", block:"start"}); se.classList.add("faz-alvo"); setTimeout(function(){ se.classList.remove("faz-alvo"); }, 2200); } return; }
   if ((el = t.closest("[data-tab]"))) { TAB = el.getAttribute("data-tab"); render(); return; }
+  if ((el = t.closest("[data-a0chk]"))) { S.a0.chk = true; save(); var y3 = window.scrollY; render(); window.scrollTo(0, y3); return; }
+  if ((el = t.closest("[data-a0reset]"))) { S.a0 = {m:{}, chk:false}; save(); var y4 = window.scrollY; render(); window.scrollTo(0, y4); return; }
   if ((el = t.closest("[data-mapa]"))) { MAPA_MODO = el.getAttribute("data-mapa"); var y2 = window.scrollY; render(); window.scrollTo(0, y2); return; }
   if ((el = t.closest("[data-node]"))) { var n = NODES.filter(function(x){return x.id===el.getAttribute("data-node");})[0]; document.getElementById("nodeinfo").innerHTML = "<b>"+n.t+"</b> — "+n.s+"<br>"+n.d; return; }
   if ((el = t.closest(".fc"))) { el.classList.toggle("flip"); return; }
@@ -3954,6 +4036,7 @@ document.addEventListener("click", function(e){
 document.addEventListener("change", function(e){
   var el = e.target;
   if (el.matches("[data-ferr]")) { var fk = el.getAttribute("data-ferr"); if (el.checked) S.ferr[fk] = true; else delete S.ferr[fk]; save(); var ds = el.closest("details"); render(); var nd = document.querySelectorAll("#main details"); for (var q = 0; q < nd.length; q++) { var cb = nd[q].querySelector("[data-ferr=\""+fk+"\"]"); if (cb) nd[q].open = true; else nd[q].open = false; } return; }
+  if (el.matches("[data-a0m]")) { if (!S.a0.m) S.a0.m = {}; S.a0.m[el.getAttribute("data-a0m")] = el.value; save(); return; }
   if (el.matches("[data-prat]")) { var pk = el.getAttribute("data-prat"); if (el.checked) S.prat[pk] = true; else delete S.prat[pk]; save(); el.closest(".step").classList.toggle("done", el.checked); return; }
   if (el.matches("[data-integ]")) { var ik = el.getAttribute("data-integ"); if (el.checked) S.integ.chk[ik] = true; else delete S.integ.chk[ik]; save(); render(); return; }
   if (el.matches("[data-rub]")) { S.integ.rub[el.getAttribute("data-rub")] = parseInt(el.getAttribute("data-lv"),10); save(); render(); return; }
@@ -4390,7 +4473,7 @@ document.addEventListener("click", function(e){
 
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (mapa da rede em 3D animado)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (Aula 0: reconhecimento das peças)</footer>
 <script src="/disciplinas/aparencia.js"></script>
 <script>window.PORTAL_PASTA="ardunet-lab";</script>
 <script src="/disciplinas/config.js"></script>
