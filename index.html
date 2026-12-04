@@ -68,6 +68,22 @@ svg{max-width:100%;height:auto}
 .info{padding:10px 12px;border-radius:9px;background:var(--bg);border:1px dashed var(--line);margin-top:8px;font-size:.92rem}
 @media print{header,nav,.tabs,.noprint{display:none!important}body{background:#fff;color:#000;font-size:12px}.wrap{display:block;padding:0;max-width:none}.card{border:1px solid #999;break-inside:avoid;margin-bottom:10px;background:#fff}body.pf #main>.card:first-child{display:none}.pgb{break-after:page}.pgb:last-child{break-after:auto}input,select{border:0!important;border-bottom:1px solid #000!important;background:transparent!important;color:#000!important}pre{max-height:none}}
 @media(max-width:820px){.wrap{grid-template-columns:1fr}nav{position:static;display:flex;overflow-x:auto;gap:4px}nav button{white-space:nowrap;width:auto}nav .sep{display:none}}
+.faz{display:grid;gap:8px;margin:6px 0 12px}
+.faz-it{border:1px solid var(--line,#d6dde6);border-radius:12px;background:var(--card,#fff)}
+.faz-it>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;min-height:44px}
+.faz-it>summary::-webkit-details-marker{display:none}
+.faz-n{flex:none;width:28px;height:28px;border-radius:50%;background:#0B1F3B;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.faz-t{flex:1;font-weight:600}
+.faz-c{flex:none;font-size:.85rem;font-weight:700;color:#1F7A45}
+.faz-c::after{content:" ▾"}.faz-it[open] .faz-c::after{content:" ▴"}
+.faz-b{padding:0 12px 12px 50px}
+.faz-p{border-left:3px solid #1F7A45;padding:6px 0 6px 12px;margin:8px 0}
+.faz-p.done{opacity:.8}
+.faz-pt{font-weight:700;margin-bottom:3px}
+.faz-sub{margin:6px 0;padding-left:20px}.faz-sub li{margin:3px 0}
+[id^="st-"]{scroll-margin-top:84px}
+.faz-alvo{outline:3px solid #E8892B;outline-offset:3px;transition:outline-color .6s}
+@media (max-width:600px){.faz-b{padding:0 10px 10px 12px}.faz-c{display:none}}
 </style>
 <script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
 </head>
@@ -2694,11 +2710,39 @@ function matCard(m){
   h += L.map(function(it,i){ var k = m.id+"_mat"+i; return '<label class="step'+(S.prat[k]?" done":"")+'" style="cursor:pointer;margin:6px 0"><input type="checkbox" data-prat="'+k+'" '+(S.prat[k]?"checked":"")+'><span><b>'+it[1]+'×</b> '+it[0]+'</span></label>'; }).join("");
   return h + '<div class="info">'+n+' de '+L.length+' itens conferidos'+(n===L.length?" — material completo.":".")+'</div></div>';
 }
+
+/* Missão da aula: cada item do "O que você vai fazer" abre os passos correspondentes */
+var FAZ_MAP = {
+  m0:[[2,3],[4,5],[1,6],[7,8]], m1:[[0,1,2,3,4],[5],[6],[7,8]], m2:[[0,1,2,3,4],[5],[6],[7]],
+  m3:[[2,3],[0,1,4,5],[6],[6,7]], m4:[[0,1],[2,3],[4],[4,5]], m5:[[0,1,2],[3,4],[5],[6,7]],
+  m6:[[0,1,2],[3,4],[4],[5]], m7:[[0],[1,2,3],[4],[5,6]]
+};
+function fazerHTML(m, P){
+  var MP = FAZ_MAP[m.id] || [];
+  var h = '<div class="faz">';
+  P.fazer.forEach(function(f,i){
+    var idx = (MP[i] || []).filter(function(j){ return m.passos[j]; });
+    h += '<details class="faz-it"'+(i===0?' open':'')+'><summary><span class="faz-n">'+(i+1)+'</span><span class="faz-t">'+f+'</span><span class="faz-c">Como fazer</span></summary><div class="faz-b">';
+    if (!idx.length) h += '<p>Veja a aba <b>Passo a passo</b>.</p>';
+    idx.forEach(function(j){
+      var p = m.passos[j], k = m.id+"_"+j;
+      h += '<div class="faz-p'+(S.steps[k]?' done':'')+'"><div class="faz-pt">Passo '+(j+1)+'. '+p.t+(S.steps[k]?' <span class="pill">feito</span>':'')+'</div><div>'+p.d+'</div>';
+      if (p.sub && p.sub.length) h += '<ol class="faz-sub">'+p.sub.map(function(t){ return '<li>'+t+'</li>'; }).join("")+'</ol>';
+      if (p.cod) h += '<p style="margin:6px 0">O código completo, com botão de copiar, está no Passo '+(j+1)+'.</p>';
+      h += '<div class="chk"><b>Ponto de verificação:</b> '+p.v+'</div>';
+      if (p.err && p.err.length) h += '<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">Se algo deu errado</summary><table><tr><th>O que aconteceu</th><th>O que fazer</th></tr>'+p.err.map(function(e){return '<tr><td>'+e[0]+'</td><td>'+e[1]+'</td></tr>';}).join("")+'</table></details>';
+      h += '</div>';
+    });
+    if (idx.length) h += '<button class="b" data-ir="'+m.id+'_'+idx[0]+'">Abrir no Passo a passo e marcar como feito</button>';
+    h += '</div></details>';
+  });
+  return h + '</div>';
+}
 function tabPratica(m){
   var P = PRAT[m.id], H = HORAS[m.id], h1 = function(p){ return (Math.round(H*p*10)/10).toString().replace(".",","); };
   var h = '<div class="card"><h3>Como ficará a montagem</h3>'+(m.id === "m0" ? montSVG(m) : detSVG(m.id))+'<div class="info">Fios coloridos ligam cada pino do Uno ao componente. Todos os componentes compartilham o <b>GND</b> do Arduino. As ilustrações são esquemáticas; a pinagem exata está na aba <b>Esquema</b>.</div></div>';
   h += '<div class="card"><span class="pill">Prática no laboratório</span><span class="pill">'+H+' h do módulo</span><h3>Missão da aula</h3><p>'+P.missao+'</p>';
-  h += '<h3>O que você vai fazer</h3><ol>'+P.fazer.map(function(f){return '<li>'+f+'</li>';}).join("")+'</ol>';
+  h += '<h3>O que você vai fazer</h3><p class="info" style="margin-top:0">Toque em cada item para ver <b>como fazer</b>, com o ponto de verificação.</p>'+fazerHTML(m, P);
   h += '<div class="chk"><b>Critério de sucesso (mostre ao professor):</b> '+P.sucesso+'</div>';
   h += '<h3 style="margin-top:14px">Tempo sugerido dentro das '+H+' h</h3><table><tr><th>Montagem</th><th>Programação</th><th>Testes</th><th>Registro e análise</th></tr><tr><td>'+h1(0.25)+' h</td><td>'+h1(0.2)+' h</td><td>'+h1(0.4)+' h</td><td>'+h1(0.15)+' h</td></tr></table></div>';
   h += matCard(m);
@@ -2795,6 +2839,7 @@ document.addEventListener("click", function(e){
   if ((el = t.closest("[data-vd]"))) { if (VS.tool === "del") vDel(parseInt(el.getAttribute("data-vd"),10)); return; }
   if ((el = t.closest("[data-va]"))) { vAct(el.getAttribute("data-va")); return; }
   if ((el = t.closest("[data-go]"))) { CUR = el.getAttribute("data-go"); TAB = "pratica"; render(); window.scrollTo(0,0); return; }
+  if ((el = t.closest("[data-ir]"))) { var alvo = "st-" + el.getAttribute("data-ir"); TAB = "passos"; render(); var se = document.getElementById(alvo); if (se) { se.scrollIntoView({behavior:"smooth", block:"start"}); se.classList.add("faz-alvo"); setTimeout(function(){ se.classList.remove("faz-alvo"); }, 2200); } return; }
   if ((el = t.closest("[data-tab]"))) { TAB = el.getAttribute("data-tab"); render(); return; }
   if ((el = t.closest("[data-node]"))) { var n = NODES.filter(function(x){return x.id===el.getAttribute("data-node");})[0]; document.getElementById("nodeinfo").innerHTML = "<b>"+n.t+"</b> — "+n.s+"<br>"+n.d; return; }
   if ((el = t.closest(".fc"))) { el.classList.toggle("flip"); return; }
