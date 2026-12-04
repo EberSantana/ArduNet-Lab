@@ -103,6 +103,7 @@ svg{max-width:100%;height:auto}
 .b3d-x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#0B1F3B}
 .b3d-leg{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(11,31,59,.9);color:#fff;font-size:14px;line-height:1.4}
 .b3d-leg b{color:#fff}.b3d-n{display:inline-flex;min-width:24px;height:24px;padding:0 6px;margin-right:8px;border-radius:12px;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;vertical-align:middle}
+.m3-modo{display:flex;gap:8px;margin:2px 0 10px}.m3-modo button[aria-pressed=true]{box-shadow:0 3px 0 var(--acc2,#CD191E)}#map3d{height:min(68vh,560px)}.b3d-bar button[aria-pressed=false]{background:#e5e7eb;border-color:#6b7280;color:#374151}.b3d-bar button:first-child[aria-pressed]{background:#1F7A45}.m3-k{display:inline-flex;gap:10px;margin-left:6px;vertical-align:middle;white-space:nowrap}.m3-k i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 0;vertical-align:baseline}.b3d-info .m3-ip{font:600 13px ui-monospace,monospace;color:#1F4F33;margin-bottom:4px}.b3d-info .m3-e{margin-top:6px;font-size:13px}.b3d-abrir{margin-top:8px;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:#1F7A45;color:#fff;font:600 13.5px system-ui,sans-serif;cursor:pointer}@media (max-width:600px){#map3d{height:72vh}.m3-k{display:flex;margin:4px 0 0}}
 @media (max-width:600px){.b3d{height:70vh}.b3d-info{left:10px;right:10px;max-width:none;top:auto;bottom:86px}.b3d-bar button{min-height:36px;padding:0 9px;font-size:12.5px}}
 @media print{.b3d{display:none}}
 </style>
@@ -3824,6 +3825,20 @@ function lab3dSpec(m){
   return { n: m.n, ip: eqTx("192.168.50" + m.ip), pc: eqPC(), mac: eqTx("DE:AD:BE:EF:FE:0" + m.n), eq: EQ(), wan: !!T.wan, net: T.net || "",
     pcSvc: T.pc.map(eqTx), ardSvc: T.ard.map(eqTx), comp: T.comp, fluxos: T.f.map(function(f){ return [f[0], f[1], eqTx(f[2]), eqTx(f[3]), f[4]]; }) };
 }
+var MAPA3D = null, MAPA_MODO = "3d";
+function mapa3dSync(){
+  var el = document.getElementById("map3d");
+  if (!el) { if (MAPA3D) MAPA3D.desmontar(); return; }
+  var d2 = document.getElementById("map2d");
+  if (MAPA_MODO !== "3d") { if (MAPA3D) MAPA3D.desmontar(); el.hidden = true; d2.hidden = false; return; }
+  import("./mapa3d.js").then(function(mod){
+    MAPA3D = mod;
+    if (document.getElementById("map3d") !== el || MAPA_MODO !== "3d") return;
+    el.hidden = false;
+    var ok = mod.montar(el, NODES, { aoAbrir: function(id){ CUR = id; TAB = "pratica"; render(); window.scrollTo(0,0); } });
+    el.hidden = !ok; d2.hidden = !!ok;
+  }).catch(function(){ el.hidden = true; d2.hidden = false; });
+}
 function lab3dSync(){
   var el = document.getElementById("b3d-palco"), m = MODS.filter(function(x){ return x.id === CUR; })[0];
   if (!el || !m || !TOPO[m.id]) { if (LAB3D) LAB3D.desmontar(); return; }
@@ -3871,13 +3886,13 @@ MODS.forEach(function(m,i){ NODES.push({id:m.id,x:20+i*88,y:290,t:"M"+m.n,s:"192
 function renderHome(){
   var h = '<div class="card"><h2>Bem-vindo ao laboratório</h2><p>Estes 8 módulos transformam o <b>Arduino Uno + Ethernet Shield</b> em um host de rede para estudar protocolos, monitoramento, IoT e segurança da informação. Cada módulo começa com a montagem do Uno e a prática em sala e segue com passo a passo com pontos de verificação, esquema de ligação, código comentado, testes, caderno, ilustrações dos componentes, diagramas de sequência dos protocolos, mais de 35 questões (flashcards, V ou F, caderno e quiz de múltipla escolha) e dois problemas PBL.</p><div class="info"><b>Primeira vez com protoboard, IDE ou Wireshark?</b> Abra o guia <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="guia">Antes de começar</button>: segurança, protoboard, resistor, IDE, IP fixo, Wireshark e método para achar erros.</div><div class="info"><b>Nunca usou Arduino?</b> Comece pelo <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="basico">Arduino Básico</button>: 6 aulas guiadas (LED, botão, Monitor Serial, potenciômetro, buzzer e LM35) antes dos módulos de rede.</div><div class="warn">O Uno R3 <b>não</b> tem rede nativa: usamos o Ethernet Shield (W5100/W5500). Alternativas: Arduino Uno R4 WiFi (biblioteca WiFiS3) ou ESP32 — a lógica dos módulos se mantém, mas a biblioteca de rede muda.</div><div class="info"><b>Rede de cada bancada:</b> o roteador <b>TP-Link TL-WR829N</b> (192.168.50.1) liga uma porta LAN a um <b>switch de 5 ou 8 portas</b>, onde ficam o PC (.10) e o Arduino (.100 a .107). O roteador tem só <b>2 portas LAN</b>, por isso o switch. A porta WAN só vai à Internet no módulo 4. Configuração passo a passo em <button class="b g" style="padding:3px 10px;font-size:.8rem" data-go="ferr">Ferramentas</button>.</div></div>';
   h += eqCard();
-  h += '<div class="card"><h3>Mapa da rede do laboratório (clique nos nós)</h3><svg viewBox="0 0 720 360" id="map" role="img" aria-label="Topologia do laboratório">';
+  h += '<div class="card"><h3>Mapa da rede do laboratório (clique nos nós)</h3><div class="m3-modo" role="group" aria-label="Forma de ver o mapa"><button type="button" class="b '+(MAPA_MODO==="3d"?"":"g")+'" data-mapa="3d" aria-pressed="'+(MAPA_MODO==="3d")+'">3D animado</button><button type="button" class="b '+(MAPA_MODO==="2d"?"":"g")+'" data-mapa="2d" aria-pressed="'+(MAPA_MODO==="2d")+'">2D (simples)</button></div><div id="map3d" class="b3d" hidden></div><div id="map2d"'+(MAPA_MODO==="3d"?' hidden':'')+'><svg viewBox="0 0 720 360" id="map" role="img" aria-label="Topologia do laboratório">';
   NODES.forEach(function(n){ if (n.id !== "sw") h += '<line x1="'+(n.x+((n.id==="pc"||n.id==="rt")?40:35))+'" y1="'+(n.y+((n.id==="pc"||n.id==="rt")?44:0))+'" x2="400" y2="150" stroke="currentColor" opacity=".35" stroke-width="2"/>'; });
   NODES.forEach(function(n){
     var big = (n.id==="pc"||n.id==="rt"||n.id==="sw"), w = big?100:70, hh = big?44:50, bx = big?n.x-10:n.x;
     h += '<g data-node="'+n.id+'" style="cursor:pointer"><rect x="'+bx+'" y="'+n.y+'" width="'+w+'" height="'+hh+'" rx="10" fill="'+(n.id==="sw"?"#374151":big?"#2F9E41":"#14532d")+'"/><text x="'+(bx+w/2)+'" y="'+(n.y+19)+'" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">'+n.t+'</text><text x="'+(bx+w/2)+'" y="'+(n.y+hh-10)+'" text-anchor="middle" fill="#e2e8f0" font-size="'+(big?9.5:8)+'">'+n.s.replace("192.168.50","…50")+'</text></g>';
   });
-  h += '</svg><div class="info" id="nodeinfo">Clique em um nó para ver sua função e endereço. Rede: 192.168.50.0/24 · máscara 255.255.255.0.</div></div>';
+  h += '</svg><div class="info" id="nodeinfo">Clique em um nó para ver sua função e endereço. Rede: 192.168.50.0/24 · máscara 255.255.255.0.</div></div></div>';
   var acc = 0;
   h += '<div class="card"><h3>Cronograma da disciplina: '+TOTAL_H+' horas</h3><p style="color:var(--mut);font-size:.9rem;margin-top:0">Distribuição sugerida (ajuste a constante HORAS no código se usar hora-aula). Cada barra mostra a fatia da carga horária.</p><div class="tl">';
   MODS.forEach(function(m){
@@ -3904,6 +3919,7 @@ function render(){
   else renderModule(MODS.filter(function(m){return m.id===CUR;})[0]);
   eqApply();
   lab3dSync();
+  mapa3dSync();
 }
 
 document.addEventListener("click", function(e){
@@ -3917,6 +3933,7 @@ document.addEventListener("click", function(e){
   if ((el = t.closest("[data-eq]"))) { S.eq = parseInt(el.getAttribute("data-eq"),10) || 0; save(); var y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if ((el = t.closest("[data-ir]"))) { var alvo = "st-" + el.getAttribute("data-ir"); TAB = "passos"; render(); var se = document.getElementById(alvo); if (se) { se.scrollIntoView({behavior:"smooth", block:"start"}); se.classList.add("faz-alvo"); setTimeout(function(){ se.classList.remove("faz-alvo"); }, 2200); } return; }
   if ((el = t.closest("[data-tab]"))) { TAB = el.getAttribute("data-tab"); render(); return; }
+  if ((el = t.closest("[data-mapa]"))) { MAPA_MODO = el.getAttribute("data-mapa"); var y2 = window.scrollY; render(); window.scrollTo(0, y2); return; }
   if ((el = t.closest("[data-node]"))) { var n = NODES.filter(function(x){return x.id===el.getAttribute("data-node");})[0]; document.getElementById("nodeinfo").innerHTML = "<b>"+n.t+"</b> — "+n.s+"<br>"+n.d; return; }
   if ((el = t.closest(".fc"))) { el.classList.toggle("flip"); return; }
   if ((el = t.closest("[data-copy]"))) {
@@ -4373,7 +4390,7 @@ document.addEventListener("click", function(e){
 
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (respostas das perguntas dos códigos)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (mapa da rede em 3D animado)</footer>
 <script src="/disciplinas/aparencia.js"></script>
 <script>window.PORTAL_PASTA="ardunet-lab";</script>
 <script src="/disciplinas/config.js"></script>

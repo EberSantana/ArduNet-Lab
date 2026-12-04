@@ -1,9 +1,10 @@
 {
- "versao": "fb6a08717e",
- "bytes": 1147942,
+ "versao": "f7734dc6fb",
+ "bytes": 1173680,
  "arquivos": [
   "index.html",
   "lab3d.js",
+  "mapa3d.js",
   "sw.js",
   "vendor/three-LICENSE.txt",
   "vendor/three.module.min.js"
