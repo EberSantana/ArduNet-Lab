@@ -1,9 +1,12 @@
 {
- "versao": "2ad1f3264b",
- "bytes": 358783,
+ "versao": "a937833a32",
+ "bytes": 1105830,
  "arquivos": [
   "index.html",
-  "sw.js"
+  "lab3d.js",
+  "sw.js",
+  "vendor/three-LICENSE.txt",
+  "vendor/three.module.min.js"
  ],
  "compartilhados": [
   "/disciplinas/aparencia.js",
