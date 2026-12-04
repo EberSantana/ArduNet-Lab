@@ -2416,7 +2416,7 @@ function onMapa(e){
 document.addEventListener("input", onMapa);
 document.addEventListener("change", onMapa);
 
-var TABS = [["pratica","Prática em sala"],["montagem","Montagem virtual"],["folha","Folha de bancada"],["passos","Passo a passo"],["imagens","Imagens"],["esquema","Esquema"],["codigo","Código"],["testes","Testes e erros"],["caderno","Caderno"],["flash","Flashcards"],["vf","V ou F"],["quiz","Quiz"],["pbl","PBL"]];
+var TABS = [["pratica","Prática em sala"],["montagem","Montagem virtual"],["folha","Folha de bancada"],["passos","Passo a passo"],["imagens","Imagens"],["esquema","Esquema"],["rede","Diagrama da rede"],["codigo","Código"],["testes","Testes e erros"],["caderno","Caderno"],["flash","Flashcards"],["vf","V ou F"],["quiz","Quiz"],["pbl","PBL"]];
 
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function modProg(m){
@@ -2818,6 +2818,113 @@ function tabPBL(m){
   });
   return h;
 }
+
+/* ---------- Diagrama da rede de cada módulo ---------- */
+var TOPO = {
+ m0:{pc:["Wireshark","prompt (ping)"], ard:["Sketch de teste (IP no Serial)"], comp:[["Ethernet Shield","sobre o Uno"],["Cartão SD","D4 = HIGH (desligado)"]],
+  f:[["pc","*","ARP: quem tem .100? (broadcast)","Antes do primeiro ping, o PC pergunta a todos qual MAC tem o IP do Arduino.","arp"],
+     ["pc","ard","ping → ICMP echo request","O PC testa se o Arduino responde na rede.","icmp"],
+     ["ard","pc","ICMP echo reply","O Arduino responde: a rede da bancada funciona.","icmp"]]},
+ m1:{pc:["python -m http.server 8000","Wireshark"], ard:["Monitor de hosts (a cada 5 s)"], comp:[["LED verde","D6"],["LED vermelho","D7"],["Buzzer","D8"]],
+  f:[["ard","pc","TCP SYN → porta 8000","O Arduino tenta abrir uma conexão com o serviço do PC.","tcp.flags.syn == 1"],
+     ["pc","ard","SYN/ACK = ONLINE · RST = OFFLINE","A resposta diz se o serviço está no ar; sem resposta, o tempo esgota.","tcp.flags.reset == 1"],
+     ["ard","rt","TCP SYN → roteador, porta 80","O segundo alvo é a página de administração do roteador.","ip.dst == 192.168.50.1"]]},
+ m2:{pc:["Navegador","curl -i","Wireshark"], ard:["Servidor web na porta 80"], comp:[["LM35","A0"],["Reed switch","D3"],["LED","D6"]],
+  f:[["pc","ard","HTTP GET / → porta 80","O navegador pede a página do Arduino.","http"],
+     ["ard","pc","HTTP 200 OK + página","O Arduino monta o HTML com os sensores e responde.","http.response"],
+     ["pc","ard","GET /led/on · /led/off","Comandos simples pela URL acendem e apagam o LED.","http.request.uri contains \"led\""]]},
+ m3:{pc:["Broker Mosquitto (1883)","mosquitto_sub / mosquitto_pub","Wireshark"], ard:["Cliente MQTT arduino-lab03"], comp:[["LM35","A0"],["LED","D6"]],
+  f:[["ard","pc","CONNECT + PUBLISH lab/sala1/temp → 1883","O Arduino conecta no broker e publica a temperatura.","mqtt"],
+     ["pc","ard","PUBLISH lab/led (on/off)","O broker entrega ao Arduino o comando publicado pelo PC.","mqtt.topic contains \"led\""],
+     ["pc","pc","mosquitto_sub -t \"lab/#\" mostra tudo","No PC, o assinante vê todas as mensagens dos tópicos lab/.","mqtt.msgtype == 3"]]},
+ m4:{wan:1, pc:["Monitor Serial (USB)","Wireshark"], ard:["Logger de eventos com hora NTP"], comp:[["Botão (simula o cabo)","D3"]], net:"a.st1.ntp.br",
+  f:[["ard","rt","DNS: IP de a.st1.ntp.br? (UDP 53)","O roteador é o DNS da bancada e consulta a Internet.","dns"],
+     ["ard","net","NTP request (UDP 123)","O pedido sai pela WAN até o servidor de hora do NTP.br.","ntp"],
+     ["net","ard","NTP reply: hora UTC","Com a hora certa, cada evento do botão ganha data e hora confiáveis.","ntp"]]},
+ m5:{pc:["servidor_logs.py (8080)","eventos.log","Wireshark"], ard:["Controle de acesso RFID"], comp:[["RC522","SPI · SS D9 · 3,3 V"],["LEDs","D6 / D7"],["Buzzer","D5"]],
+  f:[["ard","pc","GET /acesso?uid=…&ok=1|0 → 8080","Cada tentativa (liberada ou negada) é enviada ao servidor de logs.","http.request.uri contains \"acesso\""],
+     ["pc","ard","200 OK (evento gravado)","O PC grava data, UID e resultado em eventos.log.","http.response"],
+     ["pc","pc","Wireshark mostra o UID em texto claro","Sem criptografia, quem captura a rede lê o UID: discuta TLS e HMAC.","http"]]},
+ m6:{pc:["servidor_logs.py (8080)","Wireshark"], ard:["Sensor de violação do rack"], comp:[["Reed switch","D3"],["LED vermelho","D7"],["Buzzer","D5"]],
+  f:[["ard","pc","GET /alerta?…evento=aberto → 8080","Ao abrir a porta do rack, o Arduino avisa o servidor na hora.","http.request.uri contains \"alerta\""],
+     ["pc","ard","200 OK (alerta registrado)","O servidor grava o alerta; LED e buzzer avisam no local.","http.response"],
+     ["ard","pc","GET /hb (heartbeat, passo 6)","Sinal de vida periódico: se parar, a central sabe que o sensor caiu.","http.request.uri contains \"hb\""]]},
+ m7:{pc:["telnet / nc (visitante)","nmap (só no seu módulo)","Wireshark"], ard:["Honeypot: falso Telnet na 2323"], comp:[["LED vermelho","D7"],["Buzzer","D5"]],
+  f:[["pc","ard","telnet / nc → porta 2323","Alguém tenta entrar no falso serviço Telnet.","tcp.port == 2323"],
+     ["ard","pc","Falso login: usuário e senha","O Arduino registra origem, usuário e tamanho da senha (nunca a senha).","telnet or tcp.port == 2323"],
+     ["pc","ard","nmap -p 2323 (autorizado)","A varredura aparece como vários SYN; o honeypot acende o alerta.","tcp.flags.syn == 1 and tcp.port == 2323"]]}
+};
+var TOPO_COR = ["#1F7A45","#2563EB","#C2410C"];
+function topoTxt(x, y, t, o){ o = o || {}; return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||"middle")+'" font-size="'+(o.s||13)+'" font-weight="'+(o.w||400)+'" fill="'+(o.c||"currentColor")+'">'+esc(t)+'</text>'; }
+function topoSVG(mid){
+  var T = TOPO[mid], m = MODS.filter(function(x){ return x.id === mid; })[0]; if (!T || !m) return "";
+  var e = EQ(), ip = "192.168.50" + m.ip, s = '<svg viewBox="0 0 760 470" role="img" aria-label="Diagrama da rede do módulo '+m.n+'" style="width:100%;height:auto;max-height:560px">';
+  s += '<defs>' + TOPO_COR.map(function(c,i){ return '<marker id="tah'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>'; }).join("") + '</defs>';
+  /* ligações físicas */
+  var L = 'stroke="currentColor" stroke-opacity=".45" stroke-width="3" fill="none"';
+  s += '<path d="M500 62 H624" ' + L + (T.wan ? '' : ' stroke-dasharray="6 6"') + '/>';
+  s += topoTxt(508, 52, T.wan ? "WAN · Internet" : "WAN (só no módulo 4)", {s:10, a:"start"});
+  if (e) {
+    s += '<path d="M470 84 C 520 150, 600 170, 625 250" ' + L + '/>' + topoTxt(585, 175, "cabo · LAN" + e, {s:11});
+    s += '<path d="M400 84 C 330 150, 200 170, 155 250" ' + L + ' stroke-dasharray="3 7"/>' + topoTxt(292, 152, "Wi-Fi do roteador", {s:11, a:"end"});
+    s += '<g transform="translate(196 132)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M-10 0a14 14 0 0 1 20 0"/><path d="M-5 5a7 7 0 0 1 10 0"/><circle cx="0" cy="10" r="1.5" fill="currentColor"/></g>';
+  } else {
+    s += '<path d="M435 84 V148" ' + L + '/>' + topoTxt(446, 122, "LAN1", {s:11, a:"start"});
+    s += '<path d="M380 182 C 300 200, 180 200, 155 250" ' + L + '/>';
+    s += '<path d="M490 182 C 560 200, 620 210, 625 250" ' + L + '/>';
+    /* switch */
+    s += '<rect x="355" y="148" width="160" height="34" rx="6" fill="#374151"/>';
+    for (var k = 0; k < 8; k++) s += '<rect x="'+(367+k*18)+'" y="158" width="11" height="9" rx="1.5" fill="#9CA3AF"/>';
+    s += topoTxt(435, 200, "Switch da bancada", {s:12, w:700});
+  }
+  /* roteador */
+  s += '<line x1="395" y1="40" x2="388" y2="14" stroke="#0B1F3B" stroke-width="4" stroke-linecap="round"/><line x1="475" y1="40" x2="482" y2="14" stroke="#0B1F3B" stroke-width="4" stroke-linecap="round"/>';
+  s += '<rect x="370" y="40" width="130" height="44" rx="10" fill="#0B1F3B"/>';
+  [0,1,2,3].forEach(function(i){ s += '<circle cx="'+(388+i*11)+'" cy="62" r="3" fill="'+(i<2?"#5FD08A":"#9CA3AF")+'"/>'; });
+  s += topoTxt(458, 58, "Roteador", {s:12, w:700, c:"#fff"}) + topoTxt(458, 74, "192.168.50.1", {s:11, c:"#CFE9D8"});
+  /* nuvem */
+  s += '<g opacity="'+(T.wan ? 1 : .45)+'"><ellipse cx="684" cy="64" rx="58" ry="26" fill="#DCEBFA" stroke="#2563EB" stroke-width="1.5"/><circle cx="660" cy="48" r="20" fill="#DCEBFA"/><circle cx="696" cy="42" r="24" fill="#DCEBFA"/>';
+  s += topoTxt(684, 62, "Internet", {s:13, w:700, c:"#1E3A8A"}) + (T.net ? topoTxt(684, 78, T.net, {s:11, c:"#1E3A8A"}) : "") + '</g>';
+  /* PC */
+  s += '<rect x="60" y="250" width="186" height="130" rx="12" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>';
+  s += '<rect x="90" y="262" width="62" height="40" rx="4" fill="#0B1F3B"/><rect x="95" y="267" width="52" height="30" rx="2" fill="#2F6FB0"/><rect x="114" y="303" width="14" height="6" fill="#0B1F3B"/><rect x="104" y="309" width="34" height="4" rx="2" fill="#0B1F3B"/><rect x="160" y="262" width="20" height="51" rx="3" fill="#374151"/><circle cx="170" cy="303" r="2.5" fill="#5FD08A"/>';
+  s += topoTxt(190, 288, "PC", {s:15, w:700, a:"start"}) + topoTxt(76, 334, "192.168.50.10", {s:12, w:700, a:"start"});
+  T.pc.forEach(function(t,i){ s += topoTxt(76, 350 + i*13, "• " + t, {s:11, a:"start"}); });
+  /* Arduino */
+  s += '<rect x="530" y="250" width="190" height="130" rx="12" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>';
+  s += '<rect x="544" y="262" width="74" height="46" rx="5" fill="#0E7490"/><rect x="548" y="266" width="66" height="5" fill="#0B3B47"/><rect x="600" y="290" width="14" height="14" rx="2" fill="#C0C6CC"/><circle cx="556" cy="300" r="3" fill="#F59E0B"/>';
+  s += topoTxt(628, 276, "Arduino + Shield", {s:13, w:700, a:"start"}) + topoTxt(628, 292, ip, {s:11, a:"start"});
+  T.ard.forEach(function(t,i){ s += topoTxt(540, 340 + i*13, "• " + t, {s:11, a:"start"}); });
+  /* componentes do Arduino */
+  var cw = (276 - (T.comp.length-1)*6) / T.comp.length;
+  T.comp.forEach(function(c,i){ var x = 444 + i*(cw+6); s += '<rect x="'+x+'" y="390" width="'+cw+'" height="40" rx="8" fill="#E8F5EC" stroke="#1F7A45"/>' + topoTxt(x+cw/2, 407, c[0], {s:11, w:700, c:"#0B1F3B"}) + topoTxt(x+cw/2, 422, c[1], {s:10, c:"#1F4F33"}); });
+  /* fluxos */
+  var lane = 0;
+  T.f.forEach(function(f,i){
+    var c = TOPO_COR[i % 3], mk = 'url(#tah'+(i%3)+')', st = 'stroke="'+c+'" stroke-width="2.5" fill="none"', bx;
+    if ((f[0] === "pc" && f[1] === "ard") || (f[0] === "ard" && f[1] === "pc") || f[1] === "*") {
+      var y = 280 + lane*30, ltr = f[0] === "pc"; lane++;
+      s += '<line x1="'+(ltr?248:522)+'" y1="'+y+'" x2="'+(ltr?522:248)+'" y2="'+y+'" '+st+' marker-end="'+mk+'"'+(f[1]==="*"?' stroke-dasharray="7 5"':'')+'/>';
+      s += topoNum(266, y - 11, i+1, c) + topoTxt(280, y - 7, f[2], {s:11, a:"start", c:c, w:700});
+    } else if (f[0] === "pc" && f[1] === "pc") {
+      s += topoNum(70, 450, i+1, c) + topoTxt(84, 454, f[2], {s:11, a:"start", c:c, w:700});
+    } else if (f[1] === "rt" || f[0] === "rt") {
+      s += '<path d="M560 246 C 545 170, 520 120, 503 88" '+st+' marker-end="'+mk+'"/>' + topoNum(512, 140, i+1, c) + topoTxt(526, 144, f[2], {s:11, a:"start", c:c, w:700});
+    } else {
+      var up = f[1] === "net", d = up ? "M712 246 C 726 180, 724 130, 714 94" : "M690 96 C 696 150, 696 200, 686 246";
+      s += '<path d="'+d+'" '+st+' marker-end="'+mk+'"/>' + topoNum(up ? 738 : 670, up ? 170 : 205, i+1, c);
+    }
+  });
+  return s + '</svg>';
+}
+function topoNum(x, y, n, c){ return '<circle cx="'+x+'" cy="'+y+'" r="9" fill="'+c+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">'+n+'</text>'; }
+function tabRede(m){
+  var T = TOPO[m.id]; if (!T) return '<div class="card">Sem diagrama para este módulo.</div>';
+  var h = '<div class="card"><h3>Diagrama da rede deste módulo</h3><p style="margin-top:0;color:var(--mut)">Quem fala com quem, por qual protocolo e porta. Linhas cinza são os cabos e o Wi-Fi; setas coloridas são as mensagens, na ordem em que acontecem.</p>' + topoSVG(m.id) + '</div>';
+  h += '<div class="card"><h3>O que acontece em cada seta</h3><table><tr><th>#</th><th>Mensagem</th><th>Para que serve</th><th>Filtro no Wireshark</th></tr>' + T.f.map(function(f,i){ return '<tr><td><span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:'+TOPO_COR[i%3]+';color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:.8rem">'+(i+1)+'</span></td><td><b>'+esc(f[2])+'</b></td><td>'+esc(f[3])+'</td><td><code>'+esc(f[4])+'</code></td></tr>'; }).join("") + '</table>';
+  h += '<div class="info" style="margin-top:10px">No caderno: desenhe este diagrama com os IPs reais da sua bancada e marque, para cada seta, a camada do modelo TCP/IP.</div></div>';
+  return h;
+}
 function tabImagens(m){
   return '<div class="card"><h3>Componentes deste módulo</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações esquemáticas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">'+m.fig.map(figCard).join("")+'</div></div><div class="card"><h3>Diagrama de sequência: '+esc(m.seq.t)+'</h3>'+seqSVG(m.seq)+'</div>';
 }
@@ -2842,7 +2949,7 @@ function tabQuiz(m){
 function renderModule(m){
   var h = '<div class="card"><span class="pill">Módulo '+m.n+'</span><span class="pill">'+m.camadas+'</span><span class="pill">IP 192.168.50'+m.ip+'</span><span class="pill">'+HORAS[m.id]+' h</span><h2>'+m.nome+'</h2><p>'+m.resumo+'</p></div>';
   h += '<div class="tabs">'+TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(TAB===t[0]?"on":"")+'">'+t[1]+((t[0]==="montagem" && S.virt && S.virt[m.id] && S.virt[m.id].ok)?" ✓":"")+'</button>';}).join("")+'</div>';
-  var f = {pratica:tabPratica, montagem:tabMontagem, folha:tabFolha, passos:tabPassos, imagens:tabImagens, quiz:tabQuiz, esquema:tabEsquema, codigo:tabCodigo, testes:tabTestes, caderno:tabCaderno, flash:tabFlash, vf:tabVF, pbl:tabPBL}[TAB];
+  var f = {pratica:tabPratica, montagem:tabMontagem, folha:tabFolha, passos:tabPassos, imagens:tabImagens, quiz:tabQuiz, esquema:tabEsquema, rede:tabRede, codigo:tabCodigo, testes:tabTestes, caderno:tabCaderno, flash:tabFlash, vf:tabVF, pbl:tabPBL}[TAB];
   h += f(m);
   document.getElementById("main").innerHTML = h;
   if (TAB === "codigo") m.codes.forEach(function(c,i){ document.getElementById("pre-"+c.id+"-"+i).textContent = codeText(c.id); });
