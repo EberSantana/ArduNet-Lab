@@ -2880,11 +2880,60 @@ function archSVG(){
   s += '<rect x="560" y="22" width="150" height="40" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4" opacity=".6"/><text x="635" y="40" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">NTP.br (opcional)</text><text x="635" y="54" text-anchor="middle" fill="currentColor" font-size="9" opacity=".8">UDP 123 via roteador</text>';
   return s + '</svg>';
 }
+/* ---------- Roteiro de aulas do Projeto integrador: 4 encontros (3 h + 3 h + 3 h + 2 h = 11 h) ---------- */
+var ROTEIRO = [
+ {n:1,h:3,t:"Planejar e começar o hardware",marco:"Marco 1 · Plano aprovado",
+  blocos:[["0:00–0:15","Abertura","O professor apresenta o desafio, os 7 requisitos (RF1–RF7) e a rubrica de 100 pontos. Formar equipes de 3 a 4 alunos e definir papéis: hardware, software, testes e documentação."],
+          ["0:15–1:00","Planejamento e arquitetura","Cada equipe cria o repositório Git, escolhe o plano de endereçamento (.10N), fixa a convenção de tópicos MQTT (lab/rack01/…), faz o diagrama e lista 3 riscos."],
+          ["1:00–1:10","Check-in 1 (professor)","O professor confere o plano de cada equipe antes de liberar a montagem."],
+          ["1:10–2:50","Integração do hardware (parte 1)","Montar e testar, cada um isolado, o módulo do RFID (módulo 5) e o do sensor de violação (módulo 6). Só prossiga se cada módulo responder ao ping."],
+          ["2:50–3:00","Fechamento","Commit no repositório e preenchimento da lista de verificação do marco."]],
+  aceite:["Repositório criado e com README inicial","Plano de IP e convenção de tópicos MQTT definidos","Diagrama da arquitetura feito","Módulos 5 e 6 testados isoladamente (ping e função básica)"],
+  entreg:"Diagrama e plano no repositório"},
+ {n:2,h:3,t:"Integrar hardware e software",marco:"Marco 2 · Sistema integrado",
+  blocos:[["0:00–0:10","Retomada","Cada equipe diz em um minuto o que ficou pendente do encontro anterior."],
+          ["0:10–1:00","Integração do hardware (parte 2)","Montar o monitor de hosts (módulo 1) e o honeypot (módulo 7); colocar todos no mesmo switch e confirmar que não há conflito de IP nem de MAC."],
+          ["1:00–1:10","Check-in 2 (professor)","O professor passa pelas bancadas: pings a todos os módulos e LEDs de link."],
+          ["1:10–2:50","Integração do software","Subir o Mosquitto, padronizar os tópicos nos 4 módulos, rodar o consolidador Python e verificar o carimbo de tempo UTC (NTP)."],
+          ["2:50–3:00","Fechamento","Commit e lista de verificação do marco."]],
+  aceite:["Quatro módulos na mesma rede sem conflito","Mosquitto no PC recebendo mensagens dos módulos","Consolidador gravando eventos.log com horário UTC","Pelo menos RF1, RF3 e RF6 funcionando"],
+  entreg:"Código dos módulos e eventos.log inicial"},
+ {n:3,h:3,t:"Testar ataque e defesa",marco:"Marco 3 · Evidências coletadas",
+  blocos:[["0:00–0:15","Retomada e plano de testes","Dividir os 6 cenários de teste entre os integrantes e definir o que será evidência de cada um."],
+          ["0:15–0:25","Check-in 3 (professor)","O professor confere o plano de testes e lembra: varredura (nmap) só no laboratório e apenas contra o honeypot."],
+          ["0:25–2:25","Os 6 cenários","Queda de serviço, cartão não autorizado, abertura do rack, cabo cortado, varredura e queda do broker. Cerca de 20 min por cenário. Anotar no eventos.log e capturar no Wireshark."],
+          ["2:25–2:50","Correção e repetição","Corrigir o que falhou e repetir o cenário reprovado até gerar a evidência esperada."],
+          ["2:50–3:00","Fechamento","Commit com o eventos.log e as capturas."]],
+  aceite:["Os 6 cenários executados","eventos.log com a evidência de cada cenário","Capturas do Wireshark de MQTT, HTTP e NTP, anotadas","Nenhuma senha registrada pelo honeypot"],
+  entreg:"eventos.log e capturas do Wireshark"},
+ {n:4,h:2,t:"Documentar e apresentar",marco:"Marco 4 · Entrega e apresentação",
+  blocos:[["0:00–0:50","Documentação final","Fechar o relatório técnico de 4 a 6 páginas, o README, o termo de uso assinado e a autoavaliação com a rubrica."],
+          ["0:50–1:00","Preparo da demonstração","Cada equipe combina quem fala em cada parte e testa a demonstração uma vez."],
+          ["1:00–2:00","Apresentações e arguição","Cerca de 10 min de demonstração ao vivo e 5 min de arguição por equipe (até 4 equipes em 1 h). O professor preenche a rubrica durante a arguição."]],
+  aceite:["Repositório completo e relatório entregues","Termo de uso assinado pela equipe","Demonstração ao vivo funcionando","Todos os integrantes respondem às perguntas"],
+  entreg:"Relatório, README, termo e autoavaliação"}
+];
+function integRoteiro(){
+  var h = '<div class="sec-t"><h3>Roteiro de aulas</h3><span>4 encontros somam as 11 horas. Cada um termina com um marco de entrega.</span></div>';
+  h += '<div class="card"><table><tr><th>Encontro</th><th>Duração</th><th>Foco</th><th>Marco ao final</th></tr>';
+  ROTEIRO.forEach(function(e){ h += '<tr><td><b>'+e.n+'</b></td><td>'+e.h+' h</td><td>'+e.t+'</td><td>'+e.marco+'</td></tr>'; });
+  h += '</table><div class="info">Se houver mais de 4 equipes, as apresentações do encontro 4 passam de 1 h: reserve 15 min por equipe ou use o início de uma aula seguinte. Ajuste os blocos à duração real da sua aula.</div></div>';
+  ROTEIRO.forEach(function(e,i){
+    h += '<div class="card"><span class="pill">Encontro '+e.n+'</span><span class="pill">'+e.h+' h</span><h3>'+e.t+'</h3>';
+    h += '<table><tr><th>Tempo</th><th>Bloco</th><th>O que acontece</th></tr>';
+    e.blocos.forEach(function(b){ h += '<tr><td style="white-space:nowrap">'+b[0]+'</td><td><b>'+b[1]+'</b></td><td>'+b[2]+'</td></tr>'; });
+    h += '</table><h4 style="margin:16px 0 6px">'+e.marco+'</h4><p class="info" style="margin-top:0">Para encerrar o encontro, a equipe confere cada item. Entrega do marco: <b>'+e.entreg+'</b>.</p>';
+    e.aceite.forEach(function(a,j){ h += a0Chk("ip_m"+i+"_"+j, a); });
+    h += '</div>';
+  });
+  return h;
+}
 function renderInteg(){
   var sc = integScore(), nota = sc[0];
   var h = '<div class="card"><span class="pill">'+HX[0][1]+' h</span><span class="pill">Equipes de 3 a 4 alunos</span><h2>Projeto integrador: Painel de Segurança de Rede do Rack</h2><p>As equipes integram os módulos em um mini centro de operações de segurança de bancada: monitoram serviços, coletam telemetria, controlam o acesso, vigiam a violação física e detectam varreduras, tudo com horário confiável (NTP) e logs consolidados no PC.</p><div class="warn">Rede isolada e autorizada. Nenhuma senha é registrada. Logs com dados de pessoas seguem a LGPD (finalidade, minimização, retenção e acesso restrito).</div></div>';
   h += '<div class="card"><h3>Arquitetura sugerida</h3>'+archSVG()+'<div class="info">Convenção de tópicos: <code>lab/rack01/acesso</code>, <code>lab/rack01/porta</code>, <code>lab/rack01/hb</code>, <code>lab/rede/monitor/&lt;alvo&gt;</code>, <code>lab/honeypot/alerta</code>. Os Arduinos que só usam HTTP podem enviar ao Python, que republica no MQTT.</div></div>';
   h += '<div class="card"><h3>Requisitos funcionais</h3><table><tr><th>ID</th><th>Requisito</th></tr>'+REQ.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>';}).join("")+'</table><h3 style="margin-top:14px">Requisitos não funcionais</h3><ul class="clean">'+RNF.map(function(r){return '<li>'+r+'</li>';}).join("")+'</ul></div>';
+  h += integRoteiro();
   var acc = 0;
   h += '<div class="card"><h3>Etapas (11 h)</h3><table><tr><th>Etapa</th><th>Horas</th><th>O que fazer</th></tr>'+ETAPAS.map(function(e){ acc += e[1]; return '<tr><td><b>'+e[0]+'</b></td><td>'+e[1]+' h</td><td>'+e[2]+'</td></tr>'; }).join("")+'</table></div>';
   h += '<div class="card"><h3>Cenários de teste (ataque e defesa de bancada)</h3><table><tr><th>Cenário</th><th>Ação</th><th>Evidência esperada</th></tr>'+CEN.map(function(c){return '<tr><td><b>'+c[0]+'</b></td><td>'+c[1]+'</td><td>'+c[2]+'</td></tr>';}).join("")+'</table></div>';
@@ -4566,7 +4615,7 @@ document.addEventListener("click", function(e){
 
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (novo visual profissional)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (roteiro de aulas do Projeto integrador)</footer>
 <script src="/disciplinas/aparencia.js"></script>
 <script>window.PORTAL_PASTA="ardunet-lab";</script>
 <script src="/disciplinas/config.js"></script>
