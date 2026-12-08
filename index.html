@@ -198,10 +198,26 @@ th{background:color-mix(in srgb,var(--line) 45%,var(--card))}
 footer{border-top:1px solid var(--line);margin-top:10px}
 @media(max-width:820px){header{padding:9px 14px;flex-wrap:wrap}.hd-p{width:100%;max-width:none;margin:0}header .hd-p p{text-align:left}nav{top:auto;max-height:none;border-radius:14px}nav button{flex-wrap:nowrap}nav .pb{display:none}.wrap{padding:14px}.card{padding:18px}.mhead h2{font-size:1.4rem}.hd-t p{display:none}}
 @media print{.hero,.qs,.hd-logo{display:none!important}header{position:static;box-shadow:none}}
+.rl-defs{position:absolute;width:0;height:0;overflow:hidden}
 </style>
 <script>try{var pa=JSON.parse(localStorage.getItem("perfil:aluno")||"null");if(!(pa&&pa.id&&pa.pin)&&!/[?&]professor\b/.test(location.search))document.documentElement.classList.add("pt-gate")}catch(e){}</script><style>html.pt-gate body>*:not(.pt-screen){visibility:hidden}</style>
 </head>
 <body>
+<svg class="rl-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gUno" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19a9ac"/><stop offset="1" stop-color="#0a6567"/></linearGradient>
+<linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d78c4"/><stop offset="1" stop-color="#143f74"/></linearGradient>
+<linearGradient id="gSil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f4f7"/><stop offset=".5" stop-color="#b7c1ca"/><stop offset="1" stop-color="#8a96a2"/></linearGradient>
+<linearGradient id="gSilV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".55" stop-color="#bcc5ce"/><stop offset="1" stop-color="#8a96a2"/></linearGradient>
+<linearGradient id="gBlk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f46"/><stop offset="1" stop-color="#0e1114"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e08a"/><stop offset="1" stop-color="#b8922a"/></linearGradient>
+<radialGradient id="gDome" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffb3b3"/><stop offset=".4" stop-color="#e5333b"/><stop offset="1" stop-color="#7d0f15"/></radialGradient>
+<linearGradient id="gRes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e4bd"/><stop offset=".55" stop-color="#ddbe86"/><stop offset="1" stop-color="#a98349"/></linearGradient>
+<radialGradient id="gBtn" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#a7b0ba"/><stop offset="1" stop-color="#3c444d"/></radialGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6ff"/><stop offset=".5" stop-color="#9fd3ee"/><stop offset="1" stop-color="#5aa5cc"/></linearGradient>
+<linearGradient id="gSw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a5b"/><stop offset="1" stop-color="#1c2631"/></linearGradient>
+<radialGradient id="gBz" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#4b525a"/><stop offset="1" stop-color="#0c0e10"/></radialGradient>
+<radialGradient id="gDomeG" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#b9f5c8"/><stop offset=".4" stop-color="#22b455"/><stop offset="1" stop-color="#0b5a26"/></radialGradient><linearGradient id="gBB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#d3d7dd"/></linearGradient><filter id="fSh" x="-10%" y="-10%" width="125%" height="135%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-color="#000" flood-opacity=".38"/></filter>
+</defs></svg>
 <header>
   <a class="back" href="/disciplinas/" hidden>← Todas as disciplinas</a>
   <svg class="hd-logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1F7A45"/><g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"><path d="M20 14v6M20 20l-8 7M20 20l8 7M20 20v8"/></g><rect x="14" y="8" width="12" height="7" rx="2" fill="#fff"/><circle cx="11" cy="29" r="3.2" fill="#fff"/><circle cx="20" cy="30" r="3.2" fill="#fff"/><circle cx="29" cy="29" r="3.2" fill="#fff"/></svg>
@@ -2108,25 +2124,25 @@ var MODS = [
 /* ===== IMAGENS (SVG) ===== */
 var FIGS = {
  uno:{t:"Arduino Uno R3",d:"Microcontrolador ATmega328P, 2 KB de SRAM. Os headers laterais trazem os pinos digitais (D0–D13) e analógicos (A0–A5).",
-  s:'<rect x="12" y="15" width="176" height="100" rx="7" fill="#0e7490"/><rect x="0" y="30" width="36" height="28" fill="#cbd5e1"/><rect x="0" y="78" width="30" height="30" fill="#111827"/><rect x="48" y="18" width="116" height="8" fill="#111827"/><rect x="58" y="104" width="106" height="8" fill="#111827"/><rect x="104" y="52" width="54" height="22" fill="#111827"/><text x="131" y="67" text-anchor="middle" fill="#e2e8f0" font-size="8">ATmega328P</text><text x="70" y="70" fill="#fff" font-size="16" font-weight="700">UNO</text><circle cx="52" cy="48" r="5" fill="#ef4444"/><text x="18" y="24" fill="#cbd5e1" font-size="7">USB</text>'},
+  s:'<g filter="url(#fSh)"><rect x="12" y="15" width="176" height="100" rx="7" fill="url(#gUno)" stroke="#07494b" stroke-width="1.2"/></g><rect x="2" y="26" width="42" height="34" rx="2" fill="url(#gSil)" stroke="#6f7b86" stroke-width=".8"/><rect x="6" y="31" width="30" height="24" fill="#2b3036"/><rect x="2" y="76" width="34" height="32" rx="2" fill="url(#gBlk)"/><circle cx="15" cy="92" r="6" fill="#0b0d0f"/><rect x="48.0" y="16.0" width="110.0" height="7" rx="1" fill="url(#gBlk)"/><rect x="51.0" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="58.2" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="65.4" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="72.6" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="79.8" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="87.0" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="94.2" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="101.4" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="108.6" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="115.8" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="123.0" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="130.2" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="137.4" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="144.6" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="151.8" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="56.0" y="102.0" width="88.4" height="7" rx="1" fill="url(#gBlk)"/><rect x="59.0" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="66.2" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="73.4" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="80.6" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="87.8" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="95.0" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="102.2" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="109.4" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="116.6" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="123.8" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="131.0" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="138.2" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="98" y="48" width="58" height="26" rx="2" fill="url(#gBlk)"/><rect x="100" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="100" y="74" width="2" height="4" fill="#b9c1c9"/><rect x="107" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="107" y="74" width="2" height="4" fill="#b9c1c9"/><rect x="114" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="114" y="74" width="2" height="4" fill="#b9c1c9"/><rect x="121" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="121" y="74" width="2" height="4" fill="#b9c1c9"/><rect x="128" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="128" y="74" width="2" height="4" fill="#b9c1c9"/><rect x="135" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="135" y="74" width="2" height="4" fill="#b9c1c9"/><rect x="142" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="142" y="74" width="2" height="4" fill="#b9c1c9"/><rect x="149" y="45" width="2" height="4" fill="#b9c1c9"/><rect x="149" y="74" width="2" height="4" fill="#b9c1c9"/><text x="127" y="64" text-anchor="middle" fill="#cfd6dc" font-size="6">ATMEGA328P</text><ellipse cx="84" cy="88" rx="9" ry="4.5" fill="url(#gSil)" stroke="#6f7b86" stroke-width=".6"/><circle cx="62" cy="46" r="5.5" fill="#c8cfd6" stroke="#6f7b86" stroke-width=".6"/><circle cx="62" cy="46" r="3.4" fill="#c4292f"/><circle cx="168" cy="64" r="2.2" fill="#43e07a"/><circle cx="168" cy="72" r="2.2" fill="#f2b233"/><text x="72" y="72" fill="#e6fbfb" font-size="13" font-weight="700" font-style="italic">UNO</text><text x="72" y="82" fill="#bfe9ea" font-size="5.5">ARDUINO</text>'},
  shield:{t:"Ethernet Shield (W5100/W5500)",d:"Encaixa sobre o Uno. O chip WIZnet implementa MAC, IP, ICMP, TCP e UDP em hardware e fala SPI com o Arduino (CS em D10).",
-  s:'<rect x="12" y="15" width="176" height="100" rx="7" fill="#1e3a8a"/><rect x="0" y="32" width="56" height="50" fill="#94a3b8"/><rect x="8" y="40" width="40" height="34" fill="#1f2937"/><circle cx="14" cy="88" r="3" fill="#f59e0b"/><circle cx="28" cy="88" r="3" fill="#22c55e"/><rect x="100" y="42" width="44" height="44" fill="#111827"/><text x="122" y="68" text-anchor="middle" fill="#e2e8f0" font-size="8">W5500</text><rect x="64" y="18" width="104" height="8" fill="#111827"/><rect x="64" y="104" width="104" height="8" fill="#111827"/><rect x="152" y="70" width="28" height="24" fill="#9ca3af"/><text x="166" y="85" text-anchor="middle" fill="#111" font-size="6">SD</text>'},
+  s:'<g filter="url(#fSh)"><rect x="12" y="15" width="176" height="100" rx="7" fill="url(#gSh)" stroke="#0d2c52" stroke-width="1.2"/></g><rect x="0" y="28" width="58" height="52" rx="2" fill="url(#gSil)" stroke="#6f7b86" stroke-width=".8"/><rect x="8" y="36" width="42" height="34" fill="#1d2329"/><rect x="14" y="62" width="30" height="4" fill="url(#gGold)"/><circle cx="12" cy="88" r="2.6" fill="#f2b233"/><circle cx="24" cy="88" r="2.6" fill="#43e07a"/><rect x="62.0" y="16.0" width="95.6" height="7" rx="1" fill="url(#gBlk)"/><rect x="65.0" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="72.2" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="79.4" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="86.6" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="93.8" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="101.0" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="108.2" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="115.4" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="122.6" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="129.8" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="137.0" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="144.2" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="151.4" y="18.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="62.0" y="102.0" width="95.6" height="7" rx="1" fill="url(#gBlk)"/><rect x="65.0" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="72.2" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="79.4" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="86.6" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="93.8" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="101.0" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="108.2" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="115.4" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="122.6" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="129.8" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="137.0" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="144.2" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="151.4" y="104.0" width="2.6" height="2.6" fill="url(#gGold)"/><rect x="102" y="44" width="42" height="42" rx="2" fill="url(#gBlk)"/><text x="123" y="67" text-anchor="middle" fill="#cfd6dc" font-size="6.5">WIZnet</text><text x="123" y="76" text-anchor="middle" fill="#cfd6dc" font-size="6.5">W5500</text><rect x="150" y="64" width="32" height="28" rx="2" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><text x="166" y="82" text-anchor="middle" fill="#2b3036" font-size="6">SD</text>'},
  rj45:{t:"Cabo e porta RJ45",d:"Cabo direto (straight-through) liga o shield ao switch. Os LEDs da porta indicam link (acesso) e atividade (piscando).",
-  s:'<rect x="40" y="26" width="104" height="74" rx="6" fill="#94a3b8"/><rect x="62" y="42" width="60" height="42" fill="#1f2937"/><rect x="68" y="76" width="48" height="6" fill="#d4a017"/><circle cx="52" cy="38" r="4" fill="#22c55e"/><circle cx="132" cy="38" r="4" fill="#f59e0b"/><path d="M144 63 C170 63 175 40 200 40" stroke="#2563eb" stroke-width="6" fill="none" stroke-linecap="round"/>'},
+  s:'<g filter="url(#fSh)"><rect x="34" y="22" width="112" height="86" rx="7" fill="url(#gSil)" stroke="#6f7b86" stroke-width="1.2"/></g><rect x="52" y="38" width="76" height="54" rx="2" fill="#12161a"/><rect x="58" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="66" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="75" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="83" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="92" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="101" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="109" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="118" y="70" width="3" height="16" fill="url(#gGold)"/><rect x="60" y="40" width="60" height="6" fill="#0a0c0e"/><circle cx="44" cy="30" r="3.6" fill="#43e07a"/><circle cx="136" cy="30" r="3.6" fill="#f2b233"/><path d="M146 66 C170 66 172 42 198 42" stroke="#1d4ed8" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M146 66 C170 66 172 42 198 42" stroke="#7fa6ff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/>'},
  led:{t:"LED + resistor de 220 Ω",d:"Perna longa = anodo (+), ligada ao pino via resistor. Perna curta = catodo (−), ligada ao GND. O resistor limita a corrente.",
-  s:'<path d="M70 70 V42 a20 20 0 0 1 40 0 V70 z" fill="#ef4444"/><rect x="64" y="70" width="52" height="6" fill="#b91c1c"/><line x1="80" y1="76" x2="80" y2="118" stroke="#9ca3af" stroke-width="3"/><line x1="100" y1="76" x2="100" y2="104" stroke="#9ca3af" stroke-width="3"/><text x="40" y="116" fill="currentColor" font-size="9">+ (longa)</text><text x="106" y="104" fill="currentColor" font-size="9">− (curta)</text><rect x="130" y="52" width="46" height="14" rx="5" fill="#d6b88a"/><rect x="141" y="52" width="4" height="14" fill="#92400e"/><rect x="150" y="52" width="4" height="14" fill="#ef4444"/><rect x="159" y="52" width="4" height="14" fill="#92400e"/><text x="153" y="82" text-anchor="middle" fill="currentColor" font-size="9">220 Ω</text>'},
+  s:'<g filter="url(#fSh)"><path d="M70 72 V44 a20 20 0 0 1 40 0 V72 z" fill="url(#gDome)"/></g><ellipse cx="82" cy="36" rx="4" ry="8" fill="#fff" opacity=".45"/><rect x="63" y="70" width="54" height="7" rx="2" fill="#a51d24"/><line x1="80" y1="77" x2="80" y2="118" stroke="#b8c2cb" stroke-width="3.4"/><line x1="100" y1="77" x2="100" y2="104" stroke="#b8c2cb" stroke-width="3.4"/><text x="38" y="117" fill="currentColor" font-size="9">+ (longa)</text><text x="106" y="104" fill="currentColor" font-size="9">− (curta)</text><line x1="122" y1="60" x2="132" y2="60" stroke="#b8c2cb" stroke-width="3"/><line x1="178" y1="60" x2="190" y2="60" stroke="#b8c2cb" stroke-width="3"/><g filter="url(#fSh)"><rect x="132" y="50" width="46" height="20" rx="10" fill="url(#gRes)" stroke="#8a6a35" stroke-width=".8"/></g><rect x="142" y="50" width="4" height="20" fill="#b3261e"/><rect x="150" y="50" width="4" height="20" fill="#b3261e"/><rect x="158" y="50" width="4" height="20" fill="#7a4a21"/><rect x="167" y="50" width="4" height="20" fill="#c9a227"/><text x="155" y="86" text-anchor="middle" fill="currentColor" font-size="9">220 Ω</text>'},
  buzzer:{t:"Buzzer",d:"O ativo toca ao receber HIGH; o passivo precisa de uma frequência gerada por tone(). Observe a marca (+) na carcaça.",
-  s:'<circle cx="100" cy="60" r="44" fill="#111827"/><circle cx="100" cy="60" r="12" fill="#374151"/><text x="72" y="40" fill="#e5e7eb" font-size="14" font-weight="700">+</text><line x1="84" y1="102" x2="84" y2="120" stroke="#9ca3af" stroke-width="3"/><line x1="116" y1="102" x2="116" y2="120" stroke="#9ca3af" stroke-width="3"/>'},
+  s:'<g filter="url(#fSh)"><circle cx="100" cy="58" r="44" fill="url(#gBz)"/></g><circle cx="100" cy="58" r="40" fill="none" stroke="#2b3036" stroke-width="1.4"/><circle cx="100" cy="58" r="11" fill="#07090a"/><circle cx="100" cy="58" r="11" fill="none" stroke="#3b4148" stroke-width="1.4"/><text x="70" y="36" fill="#d8dde2" font-size="15" font-weight="700">+</text><ellipse cx="78" cy="38" rx="14" ry="6" fill="#fff" opacity=".07"/><line x1="84" y1="102" x2="84" y2="122" stroke="#b8c2cb" stroke-width="3.4"/><line x1="116" y1="102" x2="116" y2="122" stroke="#b8c2cb" stroke-width="3.4"/>'},
  lm35:{t:"Sensor de temperatura LM35",d:"Encapsulamento TO-92. Com a face plana voltada para você: +Vs (5 V), Vout (A0) e GND. Saída de 10 mV por °C.",
-  s:'<path d="M62 78 V52 a38 38 0 0 1 76 0 V78 z" fill="#1f2937"/><rect x="62" y="48" width="76" height="30" fill="#374151"/><text x="100" y="68" text-anchor="middle" fill="#e5e7eb" font-size="12" font-weight="700">LM35</text><line x1="76" y1="78" x2="76" y2="112" stroke="#9ca3af" stroke-width="3"/><line x1="100" y1="78" x2="100" y2="112" stroke="#9ca3af" stroke-width="3"/><line x1="124" y1="78" x2="124" y2="112" stroke="#9ca3af" stroke-width="3"/><text x="76" y="124" text-anchor="middle" fill="currentColor" font-size="8">+Vs</text><text x="100" y="124" text-anchor="middle" fill="currentColor" font-size="8">Vout</text><text x="124" y="124" text-anchor="middle" fill="currentColor" font-size="8">GND</text>'},
+  s:'<g filter="url(#fSh)"><path d="M62 80 V54 a38 38 0 0 1 76 0 V80 z" fill="url(#gBlk)"/></g><rect x="62" y="50" width="76" height="30" fill="#2f353b"/><text x="100" y="69" text-anchor="middle" fill="#e5e7eb" font-size="12" font-weight="700">LM35</text><ellipse cx="82" cy="30" rx="10" ry="5" fill="#fff" opacity=".12"/><line x1="76" y1="80" x2="76" y2="112" stroke="#b8c2cb" stroke-width="3.4"/><line x1="100" y1="80" x2="100" y2="112" stroke="#b8c2cb" stroke-width="3.4"/><line x1="124" y1="80" x2="124" y2="112" stroke="#b8c2cb" stroke-width="3.4"/><text x="76" y="124" text-anchor="middle" fill="currentColor" font-size="8">+Vs</text><text x="100" y="124" text-anchor="middle" fill="currentColor" font-size="8">Vout</text><text x="124" y="124" text-anchor="middle" fill="currentColor" font-size="8">GND</text>'},
  reed:{t:"Reed switch e ímã",d:"Ampola de vidro com lâminas metálicas que se tocam (NA) quando o ímã se aproxima. Fixa-se uma parte no batente e o ímã na porta.",
-  s:'<rect x="40" y="42" width="120" height="20" rx="10" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/><line x1="10" y1="52" x2="64" y2="52" stroke="#6b7280" stroke-width="3"/><line x1="136" y1="52" x2="190" y2="52" stroke="#6b7280" stroke-width="3"/><path d="M64 52 L98 48" stroke="#92400e" stroke-width="3"/><path d="M136 52 L102 56" stroke="#92400e" stroke-width="3"/><rect x="62" y="84" width="38" height="22" fill="#ef4444"/><rect x="100" y="84" width="38" height="22" fill="#2563eb"/><text x="81" y="100" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">N</text><text x="119" y="100" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">S</text>'},
+  s:'<g filter="url(#fSh)"><rect x="40" y="40" width="120" height="22" rx="11" fill="url(#gGlass)" stroke="#2f7ca3" stroke-width="1.4"/></g><rect x="52" y="44" width="96" height="4" rx="2" fill="#fff" opacity=".5"/><line x1="8" y1="51" x2="66" y2="51" stroke="#b8c2cb" stroke-width="3.4"/><line x1="134" y1="51" x2="192" y2="51" stroke="#b8c2cb" stroke-width="3.4"/><path d="M66 51 L100 47" stroke="#a15d2a" stroke-width="3"/><path d="M134 51 L102 56" stroke="#a15d2a" stroke-width="3"/><g filter="url(#fSh)"><rect x="62" y="84" width="38" height="24" rx="2" fill="#d32f2f"/><rect x="100" y="84" width="38" height="24" rx="2" fill="#1d5bd1"/></g><rect x="62" y="84" width="76" height="6" fill="#fff" opacity=".18"/><text x="81" y="101" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">N</text><text x="119" y="101" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">S</text>'},
  rc522:{t:"Leitor RFID RC522",d:"Opera em 13,56 MHz (MIFARE) e alimenta-se com 3,3 V. Comunica por SPI: SDA (SS), SCK, MOSI, MISO, RST e GND.",
-  s:'<rect x="14" y="14" width="172" height="102" rx="8" fill="#1d4ed8"/><rect x="30" y="28" width="86" height="70" rx="6" fill="none" stroke="#e2e8f0" stroke-width="3"/><rect x="42" y="40" width="62" height="46" rx="4" fill="none" stroke="#e2e8f0" stroke-width="2"/><text x="73" y="67" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">RC522</text><rect x="130" y="24" width="14" height="80" fill="#111827"/><text x="148" y="58" fill="#fde68a" font-size="9" font-weight="700">3,3 V</text><text x="148" y="70" fill="#fde68a" font-size="6.5">NÃO 5 V</text>'},
+  s:'<g filter="url(#fSh)"><rect x="14" y="14" width="172" height="102" rx="6" fill="#1b4fc4" stroke="#0d2f7c" stroke-width="1.2"/></g><rect x="24" y="22" width="92" height="84" rx="3" fill="none" stroke="#dbe6ff" stroke-width="3"/><rect x="32" y="30" width="76" height="68" fill="none" stroke="#dbe6ff" stroke-width="2.4"/><rect x="40" y="38" width="60" height="52" fill="none" stroke="#dbe6ff" stroke-width="2"/><rect x="52" y="54" width="36" height="20" rx="1.5" fill="url(#gBlk)"/><text x="70" y="86" text-anchor="middle" fill="#fff" font-size="8" font-weight="700">RC522</text><rect x="150" y="20" width="3" height="3" fill="url(#gGold)"/><rect x="150" y="31" width="3" height="3" fill="url(#gGold)"/><rect x="150" y="42" width="3" height="3" fill="url(#gGold)"/><rect x="150" y="53" width="3" height="3" fill="url(#gGold)"/><rect x="150" y="64" width="3" height="3" fill="url(#gGold)"/><rect x="150" y="75" width="3" height="3" fill="url(#gGold)"/><rect x="150" y="86" width="3" height="3" fill="url(#gGold)"/><rect x="150" y="97" width="3" height="3" fill="url(#gGold)"/><rect x="145" y="17" width="12" height="94" fill="url(#gBlk)" opacity=".92"/><rect x="149" y="20" width="4" height="4" fill="url(#gGold)"/><rect x="149" y="31" width="4" height="4" fill="url(#gGold)"/><rect x="149" y="42" width="4" height="4" fill="url(#gGold)"/><rect x="149" y="53" width="4" height="4" fill="url(#gGold)"/><rect x="149" y="65" width="4" height="4" fill="url(#gGold)"/><rect x="149" y="76" width="4" height="4" fill="url(#gGold)"/><rect x="149" y="87" width="4" height="4" fill="url(#gGold)"/><rect x="149" y="99" width="4" height="4" fill="url(#gGold)"/><text x="172" y="58" text-anchor="middle" fill="#fde68a" font-size="7" font-weight="700">3,3 V</text><text x="172" y="68" text-anchor="middle" fill="#fde68a" font-size="5.5">NÃO 5 V</text>'},
  button:{t:"Botão (chave tátil)",d:"Duas metades de contatos internos ligadas quando pressionado. Com INPUT_PULLUP, pressionado = LOW.",
-  s:'<rect x="56" y="28" width="88" height="88" rx="8" fill="#374151"/><circle cx="100" cy="72" r="28" fill="#9ca3af"/><circle cx="100" cy="72" r="18" fill="#d1d5db"/><rect x="44" y="40" width="12" height="6" fill="#9ca3af"/><rect x="44" y="98" width="12" height="6" fill="#9ca3af"/><rect x="144" y="40" width="12" height="6" fill="#9ca3af"/><rect x="144" y="98" width="12" height="6" fill="#9ca3af"/>'},
+  s:'<g filter="url(#fSh)"><rect x="52" y="26" width="96" height="92" rx="8" fill="url(#gBlk)" stroke="#000" stroke-width="1.2"/></g><circle cx="100" cy="72" r="30" fill="url(#gBtn)" stroke="#20252a" stroke-width="2"/><ellipse cx="90" cy="60" rx="10" ry="5" fill="#fff" opacity=".25"/><rect x="38" y="40" width="14" height="6" fill="url(#gSilV)"/><rect x="38" y="100" width="14" height="6" fill="url(#gSilV)"/><rect x="148" y="40" width="14" height="6" fill="url(#gSilV)"/><rect x="148" y="100" width="14" height="6" fill="url(#gSilV)"/>'},
  switchdev:{t:"Switch de bancada",d:"Equipamento de camada 2. Aprende o MAC de cada host por porta e encaminha quadros unicast apenas para a porta de destino.",
-  s:'<rect x="16" y="40" width="168" height="54" rx="6" fill="#0e7490"/><g fill="#111827"><rect x="28" y="52" width="16" height="14"/><rect x="50" y="52" width="16" height="14"/><rect x="72" y="52" width="16" height="14"/><rect x="94" y="52" width="16" height="14"/><rect x="116" y="52" width="16" height="14"/><rect x="138" y="52" width="16" height="14"/></g><g fill="#22c55e"><circle cx="36" cy="78" r="3"/><circle cx="58" cy="78" r="3"/><circle cx="80" cy="78" r="3"/></g><g fill="#f59e0b"><circle cx="102" cy="78" r="3"/><circle cx="124" cy="78" r="3"/></g>'}
+  s:'<g filter="url(#fSh)"><rect x="10" y="34" width="180" height="62" rx="6" fill="url(#gSw)" stroke="#0e151c" stroke-width="1.2"/></g><rect x="10" y="34" width="180" height="6" rx="3" fill="#fff" opacity=".12"/><rect x="20" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="22" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="24" cy="76" r="2.6" fill="#43e07a"/><circle cx="34" cy="76" r="2.6" fill="#f2b233"/><rect x="41" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="43" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="45" cy="76" r="2.6" fill="#43e07a"/><circle cx="55" cy="76" r="2.6" fill="#f2b233"/><rect x="63" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="65" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="67" cy="76" r="2.6" fill="#43e07a"/><circle cx="77" cy="76" r="2.6" fill="#f2b233"/><rect x="84" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="86" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="88" cy="76" r="2.6" fill="#43e07a"/><circle cx="98" cy="76" r="2.6" fill="#f2b233"/><rect x="106" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="108" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="110" cy="76" r="2.6" fill="#43e07a"/><circle cx="120" cy="76" r="2.6" fill="#f2b233"/><rect x="127" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="129" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="131" cy="76" r="2.6" fill="#43e07a"/><circle cx="141" cy="76" r="2.6" fill="#f2b233"/><rect x="149" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="151" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="153" cy="76" r="2.6" fill="#43e07a"/><circle cx="163" cy="76" r="2.6" fill="#f2b233"/><rect x="170" y="48" width="16" height="16" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".6"/><rect x="172" y="52" width="12" height="9" fill="#0a0c0e"/><circle cx="174" cy="76" r="2.6" fill="#43e07a"/><circle cx="184" cy="76" r="2.6" fill="#f2b233"/><text x="100" y="90" text-anchor="middle" fill="#9fb3c8" font-size="6" letter-spacing="1">SWITCH 8 PORTAS</text>'}
 };
 function figCard(k){ var f = FIGS[k]; return '<figure style="margin:0;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)"><svg viewBox="0 0 200 130" role="img" aria-label="'+f.t+'">'+f.s+'</svg><figcaption><b>'+f.t+'</b><br><span style="font-size:.86rem;color:var(--mut)">'+f.d+'</span></figcaption></figure>'; }
 function seqSVG(q){
@@ -2640,7 +2656,7 @@ function bbSVG(){
   var P = [13,12,11,10,9,8,null,7,6,5,4,3,2], PX = function(i){ return 128 + i*30; }, d6 = PX(P.indexOf(6));
   s += '<rect x="84" y="6" width="472" height="112" rx="12" fill="#00878F" stroke="#00666c" stroke-width="2"/>';
   s += '<text x="100" y="104" font-size="13" font-weight="700" fill="#fff" letter-spacing="1.5">ARDUINO UNO</text><text x="100" y="86" font-size="11" fill="#d1f2f2" letter-spacing="1">PINOS DIGITAIS D13 A D2</text><text x="540" y="104" text-anchor="end" font-size="11" fill="#d1f2f2">trecho da placa</text>';
-  s += '<rect x="'+(PX(0)-14)+'" y="34" width="'+(PX(5)-PX(0)+28)+'" height="26" rx="4" fill="#111827"/><rect x="'+(PX(7)-14)+'" y="34" width="'+(PX(12)-PX(7)+28)+'" height="26" rx="4" fill="#111827"/>';
+  s += '<rect x="'+(PX(0)-14)+'" y="34" width="'+(PX(5)-PX(0)+28)+'" height="26" rx="4" fill="url(#gBlk)"/><rect x="'+(PX(7)-14)+'" y="34" width="'+(PX(12)-PX(7)+28)+'" height="26" rx="4" fill="url(#gBlk)"/>';
   P.forEach(function(n,i){ if (n === null) return; var on = n === 6;
     if (on) s += '<rect x="'+(PX(i)-13)+'" y="32" width="26" height="30" rx="5" fill="none" stroke="#f97316" stroke-width="3"/>';
     s += '<rect x="'+(PX(i)-6)+'" y="41" width="12" height="12" rx="2" fill="'+(on ? '#f97316' : '#4b5563')+'"/>';
@@ -3505,7 +3521,7 @@ function detSVG(mid){
   function header(lista, y, x0){
     var seg = [], ini = 0;
     lista.forEach(function(n,k){ if (n === null) { seg.push([ini,k-1]); ini = k+1; } }); seg.push([ini, lista.length-1]);
-    seg.forEach(function(g){ s += '<rect x="'+(x0+g[0]*36-15)+'" y="'+(y-13)+'" width="'+((g[1]-g[0])*36+30)+'" height="26" rx="4" fill="#111827"/>'; });
+    seg.forEach(function(g){ s += '<rect x="'+(x0+g[0]*36-15)+'" y="'+(y-13)+'" width="'+((g[1]-g[0])*36+30)+'" height="26" rx="4" fill="url(#gBlk)"/>'; });
     lista.forEach(function(n,k){ if (n === null) return; var x = x0 + k*36, cor = usados[n], on = !!cor;
       if (on) s += '<rect x="'+(x-13)+'" y="'+(y-14)+'" width="26" height="28" rx="5" fill="none" stroke="'+(cor === "#111827" ? "#fde68a" : cor)+'" stroke-width="3"/>';
       s += '<rect x="'+(x-6)+'" y="'+(y-6)+'" width="12" height="12" rx="2" fill="'+(on ? (cor === "#111827" ? "#e5e7eb" : cor) : "#4b5563")+'"/>';
@@ -3519,7 +3535,7 @@ function detSVG(mid){
     ["3V3","RST","SDA","MOSI","MISO","SCK","GND"].forEach(function(n){ var y = QY(n); s += '<rect x="664" y="'+(y-5)+'" width="10" height="10" rx="2" fill="#fbbf24"/><text x="678" y="'+(y+4)+'" font-size="10.5" font-weight="700" fill="#fff">'+(n === "3V3" ? "3,3V" : n)+'</text>'; });
   }
   /* ---- protoboard ---- */
-  s += '<rect x="28" y="'+BT+'" width="'+(X(30)-X(1)+72)+'" height="338" rx="14" fill="#e5e7eb" stroke="#9ca3af" stroke-width="2"/>';
+  s += '<rect x="28" y="'+BT+'" width="'+(X(30)-X(1)+72)+'" height="338" rx="14" fill="url(#gBB)" stroke="#9ca3af" stroke-width="2" filter="url(#fSh)"/>';
   s += '<line x1="56" y1="'+(BT+14)+'" x2="'+(X(30)+12)+'" y2="'+(BT+14)+'" stroke="#dc2626" stroke-width="3"/><line x1="56" y1="'+(BT+54)+'" x2="'+(X(30)+12)+'" y2="'+(BT+54)+'" stroke="#2563eb" stroke-width="3"/>';
   s += '<text x="40" y="'+(BT+30)+'" font-size="16" fill="#dc2626" font-weight="700">+</text><text x="40" y="'+(BT+50)+'" font-size="16" fill="#2563eb" font-weight="700">−</text>';
   s += '<rect x="40" y="'+(BT+180)+'" width="'+(X(30)-X(1)+48)+'" height="18" rx="4" fill="#cbd5e1"/><text x="'+((X(1)+X(30))/2)+'" y="'+(BT+193)+'" text-anchor="middle" font-size="11" fill="#1f2937">canal central: separa as metades A–E e F–J</text>';
@@ -3537,16 +3553,16 @@ function detSVG(mid){
   ref.forEach(function(p,k){
     var n = k + 1, a, b, mx, my;
     if (p.k === "r") { a = H(p.a); b = H(p.b); mx = (a[0]+b[0])/2; my = (a[1]+b[1])/2;
-      pecas += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#9ca3af" stroke-width="3.5"/><rect x="'+(mx-34)+'" y="'+(my-9)+'" width="68" height="18" rx="8" fill="#d6b88a" stroke="#92400e"/>';
+      pecas += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#9ca3af" stroke-width="3.5"/><rect x="'+(mx-34)+'" y="'+(my-9)+'" width="68" height="18" rx="8" fill="url(#gRes)" stroke="#92400e" filter="url(#fSh)"/>';
       [[-24,"#dc2626"],[-14,"#dc2626"],[-4,"#92400e"],[20,"#d4a017"]].forEach(function(t){ pecas += '<rect x="'+(mx+t[0])+'" y="'+(my-9)+'" width="5" height="18" fill="'+t[1]+'"/>'; });
       B(n, mx, my - 20); leg.push([n, "<b>Resistor 220 Ω</b> de " + detNome(p.a) + " a " + detNome(p.b) + " (faixas: vermelho, vermelho, marrom, dourado)."]); return; }
     if (p.k === "l") { a = H(p.a); b = H(p.b); mx = (a[0]+b[0])/2; my = a[1]; var cl = p.c === "verde" ? "#16a34a" : p.c === "vermelho" ? "#dc2626" : "#dc2626";
-      pecas += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+(mx-6)+'" y2="'+my+'" stroke="#9ca3af" stroke-width="3"/><line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+(mx+6)+'" y2="'+my+'" stroke="#9ca3af" stroke-width="3"/>';
-      pecas += '<circle cx="'+mx+'" cy="'+my+'" r="15" fill="'+cl+'" stroke="#0f172a" stroke-width="1.5" filter="url(#det-sb)"/><circle cx="'+(mx-5)+'" cy="'+(my-5)+'" r="4" fill="#fff" opacity=".45"/><text x="'+(mx-7)+'" y="'+(my+5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">+</text><text x="'+(mx+7)+'" y="'+(my+5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">−</text>';
+      pecas += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+(mx-6)+'" y2="'+my+'" stroke="#b8c2cb" stroke-width="3"/><line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+(mx+6)+'" y2="'+my+'" stroke="#b8c2cb" stroke-width="3"/>';
+      pecas += '<circle cx="'+mx+'" cy="'+my+'" r="15" fill="'+(p.c === "verde" ? "url(#gDomeG)" : "url(#gDome)")+'" stroke="#0f172a" stroke-width="1.2" filter="url(#det-sb)"/><circle cx="'+(mx-5)+'" cy="'+(my-5)+'" r="4" fill="#fff" opacity=".45"/><text x="'+(mx-7)+'" y="'+(my+5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">+</text><text x="'+(mx+7)+'" y="'+(my+5)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">−</text>';
       B(n, b[0] + 22, my); leg.push([n, "<b>LED " + (p.c || "") + "</b>: perna longa (+) no " + detNome(p.a) + " e perna curta (−) no " + detNome(p.b) + "."]); return; }
     if (p.k === "z") { a = H(p.a); b = H(p.b); mx = (a[0]+b[0])/2; my = a[1] + 22;
-      pecas += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+(mx-10)+'" y2="'+(my-6)+'" stroke="#9ca3af" stroke-width="3"/><line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+(mx+10)+'" y2="'+(my-6)+'" stroke="#9ca3af" stroke-width="3"/>';
-      pecas += '<circle cx="'+mx+'" cy="'+my+'" r="22" fill="#111827" filter="url(#det-sb)"/><circle cx="'+mx+'" cy="'+my+'" r="6" fill="#374151"/><text x="'+(mx-12)+'" y="'+(my-6)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fde68a">+</text><text x="'+mx+'" y="'+(my+16)+'" text-anchor="middle" font-size="8.5" fill="#d1d5db">BUZZER</text>';
+      pecas += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+(mx-10)+'" y2="'+(my-6)+'" stroke="#b8c2cb" stroke-width="3"/><line x1="'+b[0]+'" y1="'+b[1]+'" x2="'+(mx+10)+'" y2="'+(my-6)+'" stroke="#b8c2cb" stroke-width="3"/>';
+      pecas += '<circle cx="'+mx+'" cy="'+my+'" r="22" fill="url(#gBz)" filter="url(#det-sb)"/><circle cx="'+mx+'" cy="'+my+'" r="6" fill="#374151"/><text x="'+(mx-12)+'" y="'+(my-6)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#fde68a">+</text><text x="'+mx+'" y="'+(my+16)+'" text-anchor="middle" font-size="8.5" fill="#d1d5db">BUZZER</text>';
       B(n, mx, my + 36); leg.push([n, "<b>Buzzer</b>: lado marcado com + no " + detNome(p.a) + " e o outro lado no " + detNome(p.b) + "."]); return; }
     if (p.k === "s" && p.t === "reed") { a = H(p.a); b = H(p.b); mx = (a[0]+b[0])/2; my = a[1];
       pecas += '<line x1="'+a[0]+'" y1="'+my+'" x2="'+b[0]+'" y2="'+my+'" stroke="#6b7280" stroke-width="3"/><rect x="'+(a[0]+6)+'" y="'+(my-8)+'" width="'+(b[0]-a[0]-12)+'" height="16" rx="8" fill="#bae6fd" stroke="#0369a1" stroke-width="1.5"/><path d="M'+(a[0]+12)+' '+my+' L'+(mx+3)+' '+(my-2)+'M'+(b[0]-12)+' '+my+' L'+(mx-3)+' '+(my+2)+'" stroke="#92400e" stroke-width="2.5"/>';
@@ -3556,8 +3572,8 @@ function detSVG(mid){
       [[a[0],BT+RY.E],[b[0],BT+RY.E],[a[0],BT+RY.F],[b[0],BT+RY.F]].forEach(function(q){ pecas += '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#cbd5e1"/>'; });
       var cc2 = vCol(p.a); B(n, b[0] + 26, (y1+y2)/2); leg.push([n, "<b>Botão</b> atravessando o canal central: pernas em <b>E" + cc2 + "</b>, <b>E" + (cc2+2) + "</b>, <b>F" + cc2 + "</b> e <b>F" + (cc2+2) + "</b>."]); return; }
     if (p.k === "m" || p.k === "p") { var Lr = p.h === "t" ? "A" : "F", yb = BT + RY[Lr], x0 = X(p.c), lm = p.k === "m";
-      pecas += '<line x1="'+x0+'" y1="'+(yb-14)+'" x2="'+x0+'" y2="'+yb+'" stroke="#9ca3af" stroke-width="3"/><line x1="'+(x0+24)+'" y1="'+(yb-14)+'" x2="'+(x0+24)+'" y2="'+yb+'" stroke="#9ca3af" stroke-width="3"/><line x1="'+(x0+48)+'" y1="'+(yb-14)+'" x2="'+(x0+48)+'" y2="'+yb+'" stroke="#9ca3af" stroke-width="3"/>';
-      if (lm) pecas += '<path d="M'+(x0-12)+' '+(yb-10)+' V'+(yb-22)+' Q'+(x0+24)+' '+(yb-34)+' '+(x0+60)+' '+(yb-22)+' V'+(yb-10)+' z" fill="#1f2937" filter="url(#det-sb)"/><text x="'+(x0+24)+'" y="'+(yb-15)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">LM35</text>';
+      pecas += '<line x1="'+x0+'" y1="'+(yb-14)+'" x2="'+x0+'" y2="'+yb+'" stroke="#b8c2cb" stroke-width="3"/><line x1="'+(x0+24)+'" y1="'+(yb-14)+'" x2="'+(x0+24)+'" y2="'+yb+'" stroke="#b8c2cb" stroke-width="3"/><line x1="'+(x0+48)+'" y1="'+(yb-14)+'" x2="'+(x0+48)+'" y2="'+yb+'" stroke="#b8c2cb" stroke-width="3"/>';
+      if (lm) pecas += '<path d="M'+(x0-12)+' '+(yb-10)+' V'+(yb-22)+' Q'+(x0+24)+' '+(yb-34)+' '+(x0+60)+' '+(yb-22)+' V'+(yb-10)+' z" fill="url(#gBlk)" filter="url(#det-sb)"/><text x="'+(x0+24)+'" y="'+(yb-15)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">LM35</text>';
       else pecas += '<rect x="'+(x0-10)+'" y="'+(yb-34)+'" width="68" height="22" rx="6" fill="#1d4ed8" filter="url(#det-sb)"/><circle cx="'+(x0+24)+'" cy="'+(yb-23)+'" r="8" fill="#e2e8f0"/><line x1="'+(x0+24)+'" y1="'+(yb-23)+'" x2="'+(x0+24)+'" y2="'+(yb-30)+'" stroke="#1e293b" stroke-width="2.5"/>';
       B(n, x0 - 26, yb - 18);
       leg.push([n, lm ? "<b>LM35</b> com a face plana para você: +Vs em <b>" + Lr + p.c + "</b>, Vout em <b>" + Lr + (p.c+1) + "</b> e GND em <b>" + Lr + (p.c+2) + "</b>." : "<b>Potenciômetro</b>: perna 1 em <b>" + Lr + p.c + "</b>, cursor em <b>" + Lr + (p.c+1) + "</b> e perna 3 em <b>" + Lr + (p.c+2) + "</b>."]); return; }
@@ -3594,25 +3610,82 @@ function detSVG(mid){
   leg.forEach(function(it){ l += '<li style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--card);text-align:center;font-weight:700;line-height:24px;font-size:.85rem">'+it[0]+'</span><span>'+it[1]+'</span></li>'; });
   return top + s + l + '</ol><p style="font-size:.85rem;color:var(--mut);margin:4px 0 0">A faixa amarela marca as colunas usadas: os 5 furos de uma coluna (A–E ou F–J) estão ligados entre si por dentro. Monte com o USB desconectado.</p>';
 }
+
+/* ---------- Ilustração 3D (projeção oblíqua) do Uno + Ethernet Shield ---------- */
+function stack3D(gap, cabos){
+  var UX = 480, UD = 260, HEAD = [[120,440,236,252],[150,430,16,32]];
+  function P(x,d,z,ox,oy){ return [ox + x + .55*d, oy - .38*d - z]; }
+  function poly(pts,fill,st){ return '<polygon points="'+pts.map(function(a){ return a[0].toFixed(1)+","+a[1].toFixed(1); }).join(" ")+'" fill="'+fill+'" stroke="'+(st||"rgba(0,0,0,.28)")+'" stroke-width="1.2"/>'; }
+  function box(ox,oy,x0,x1,d0,d1,z0,z1,top,front,side){
+    var p = function(x,d,z){ return P(x,d,z,ox,oy); };
+    return poly([p(x1,d0,z0),p(x1,d1,z0),p(x1,d1,z1),p(x1,d0,z1)],side)+poly([p(x0,d0,z0),p(x1,d0,z0),p(x1,d0,z1),p(x0,d0,z1)],front)+poly([p(x0,d0,z1),p(x1,d0,z1),p(x1,d1,z1),p(x0,d1,z1)],top);
+  }
+  function placa(ox,oy,z,tipo){
+    var azul = tipo === "shield", g = '<g filter="url(#fSh)">'+box(ox,oy,0,UX,0,UD,z,z+10,azul?"url(#gSh)":"url(#gUno)",azul?"#103f70":"#0a5557",azul?"#0d3357":"#094547")+'</g>';
+    if (azul) {
+      g += box(ox,oy,10,150,150,240,z+10,z+70,"url(#gSil)","#c4cdd5","#8f9ba6");
+      g += box(ox,oy,250,330,100,170,z+10,z+22,"#2b2b2b","#1a1a1a","#111");
+      g += box(ox,oy,340,400,60,110,z+10,z+22,"url(#gSilV)","#9aa3ab","#7c858d");
+      var a = P(380,205,z+10,ox,oy);
+      g += '<circle cx="'+a[0]+'" cy="'+a[1]+'" r="5" fill="#43e07a"/><circle cx="'+(a[0]+22)+'" cy="'+a[1]+'" r="5" fill="#f2b233"/>';
+    } else {
+      g += box(ox,oy,-30,60,150,230,z+10,z+60,"url(#gSil)","#c4cdd5","#8f9ba6");
+      g += box(ox,oy,-24,40,30,100,z+10,z+50,"#2d2d2d","#1c1c1c","#111");
+      g += box(ox,oy,250,360,110,150,z+10,z+22,"#2b2b2b","#1a1a1a","#111");
+      g += box(ox,oy,100,130,60,90,z+10,z+20,"url(#gSilV)","#9aa3ab","#7c858d");
+      g += box(ox,oy,180,215,200,222,z+10,z+18,"url(#gSilV)","#9aa3ab","#7c858d");
+    }
+    HEAD.forEach(function(h){ g += box(ox,oy,h[0],h[1],h[2],h[3],z+10,z+32,"#222","#0f0f0f","#050505"); });
+    return g;
+  }
+  var ox = 90, oy = 560, zs = gap ? 210 : 32, s = placa(ox,oy,0,"uno");
+  if (gap) {
+    HEAD.forEach(function(h){
+      for (var k = 0; k < Math.floor((h[1]-h[0])/20); k += 3) {
+        var xa = h[0]+10+k*20, dm = (h[2]+h[3])/2, a = P(xa,dm,32,ox,oy), b = P(xa,dm,zs+10,ox,oy);
+        s += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#e8892b" stroke-width="3" stroke-dasharray="7 6"/>';
+      }
+    });
+  }
+  HEAD.forEach(function(h){
+    for (var k = 0; k < Math.floor((h[1]-h[0])/20); k++) { var a = P(h[0]+10+k*20,(h[2]+h[3])/2,32,ox,oy); s += '<rect x="'+(a[0]-3.5)+'" y="'+(a[1]-3.5)+'" width="7" height="7" fill="url(#gGold)"/>'; }
+  });
+  s += placa(ox,oy,zs,"shield");
+  if (gap) { var q = P(250,130,zs+110,ox,oy); s += '<g transform="translate('+(q[0]-18)+','+(q[1]-70)+')"><polygon points="0,0 36,0 36,60 56,60 18,100 -20,60 0,60" fill="#e8892b" stroke="#a8580f" stroke-width="2"/></g>'; }
+  if (cabos) {
+    var u = P(-30,190,34,ox,oy), r = P(10,195,32+40,ox,oy);
+    s += '<path d="M'+u[0]+','+u[1]+' C'+(u[0]-60)+','+u[1]+' '+(u[0]-90)+','+(u[1]+40)+' 20,'+(u[1]+100)+'" stroke="#1d1d1d" stroke-width="12" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M'+r[0]+','+r[1]+' C'+(r[0]-60)+','+(r[1]-10)+' '+(r[0]-110)+','+(r[1]-60)+' 20,'+(r[1]-100)+'" stroke="#1d4ed8" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M'+r[0]+','+r[1]+' C'+(r[0]-60)+','+(r[1]-10)+' '+(r[0]-110)+','+(r[1]-60)+' 20,'+(r[1]-100)+'" stroke="#7fa6ff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>';
+  }
+  return s;
+}
 function wiringSVG(m){
-  var w = m.wiring, rowH = 54, H = Math.max(190, w.length*rowH + 40), W = 720;
-  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Esquema de ligação '+(m.bas ? "da aula " : "do módulo ")+m.n+'">';
-  s += '<rect x="14" y="14" width="190" height="'+(H-28)+'" rx="14" fill="#0e7490" opacity=".95"/>';
-  s += '<text x="109" y="44" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Arduino Uno R3</text>';
-  s += '<text x="109" y="64" text-anchor="middle" fill="#cffafe" font-size="11">'+(m.bas ? "" : "+ Ethernet Shield")+'</text>';
-  s += '<text x="109" y="'+(H-26)+'" text-anchor="middle" fill="#cffafe" font-size="11">'+(m.bas ? "" : "IP 192.168.50"+m.ip)+'</text>';
+  var w = m.wiring, W = 860, H = 560;
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Esquema de ligação do módulo 0: o shield encaixa sobre o Uno" style="width:100%;height:auto">';
+  s += '<g transform="translate(-10,-20) scale(.78)">'+stack3D(true,false)+'</g>';
+  s += '<text x="40" y="40" font-size="15" font-weight="700" fill="#15508f">Ethernet Shield (fica por cima)</text>';
+  s += '<text x="40" y="532" font-size="15" font-weight="700" fill="#0a6567">Arduino Uno (fica embaixo)</text>';
   w.forEach(function(r,i){
-    var y = 90 + i*rowH - (w.length>3?0:0);
-    if (y > H-50) y = H-50;
-    s += '<line x1="204" y1="'+y+'" x2="440" y2="'+y+'" stroke="#f59e0b" stroke-width="2.5"/>';
-    s += '<circle cx="204" cy="'+y+'" r="5" fill="#f59e0b"/>';
-    s += '<text x="215" y="'+(y-7)+'" fill="currentColor" font-size="12" font-weight="700">'+esc(r.p)+'</text>';
-    s += '<rect x="440" y="'+(y-19)+'" width="266" height="38" rx="9" fill="none" stroke="currentColor" opacity=".45"/>';
-    s += '<text x="452" y="'+(y-3)+'" fill="currentColor" font-size="12.5" font-weight="700">'+esc(r.c)+'</text>';
-    if (r.n) s += '<text x="452" y="'+(y+12)+'" fill="currentColor" font-size="10.5" opacity=".75">'+esc(r.n)+'</text>';
+    var y = 150 + i*120;
+    s += '<circle cx="560" cy="'+(y+10)+'" r="15" fill="#fff" stroke="#e8892b" stroke-width="3"/><text x="560" y="'+(y+16)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1f3b">'+(i+1)+'</text>';
+    s += '<text x="590" y="'+(y+6)+'" font-size="14.5" font-weight="700" fill="currentColor">'+esc(r.c)+'</text>';
+    s += '<text x="590" y="'+(y+26)+'" font-size="13" font-weight="700" fill="#a8580f">'+esc(r.p)+'</text>';
+    s += '<text x="590" y="'+(y+45)+'" font-size="12" fill="currentColor" opacity=".8">'+esc(r.n)+'</text>';
   });
   return s + '</svg>';
 }
+function montSVG(m){
+  var W = 860, H = 470;
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Montagem do módulo 0" style="width:100%;height:auto">';
+  s += '<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="currentColor" opacity=".04"/>';
+  s += '<g transform="translate(10,-60) scale(.8)">'+stack3D(false,true)+'</g>';
+  s += '<text x="40" y="60" font-size="14" font-weight="700" fill="#1d4ed8">RJ45 → switch</text><text x="40" y="440" font-size="14" font-weight="700" fill="currentColor">USB → PC</text>';
+  s += '<svg x="560" y="30" width="280" height="182" viewBox="0 0 200 130">'+FIGS.switchdev.s+'</svg>';
+  s += '<text x="700" y="226" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Switch da bancada</text><text x="700" y="244" text-anchor="middle" font-size="12" fill="currentColor" opacity=".8">PC no mesmo switch · 192.168.50.10</text>';
+  s += '<text x="560" y="300" font-size="14" font-weight="700" fill="currentColor">IP do módulo: 192.168.50'+m.ip+'</text><text x="560" y="322" font-size="12" fill="currentColor" opacity=".8">Cabo direto do shield ao switch.</text><text x="560" y="342" font-size="12" fill="currentColor" opacity=".8">LEDs PWR e LINK devem acender.</text>';
+  return s + '</svg>';
+}
+
 
 
 /* ---------- Modo equipe: duas equipes no mesmo roteador (sem switch) ---------- */
@@ -3756,29 +3829,7 @@ var PRAT = {
  m6:{missao:"Detectar a abertura do rack e descobrir o que acontece quando a rede cai.",fazer:["Fixar o reed switch e o ímã","Carregar o sketch e subir o servidor de logs","Abrir e fechar a porta várias vezes","Retirar o cabo de rede e abrir a porta de novo"],sucesso:"Alerta no servidor a cada abertura; sem rede, só o alarme local funciona e o aluno explica a falha.",evid:["eventos.log com /alerta","Desenho do fluxo de heartbeat","Lista de falsos alarmes possíveis"],pre:["Ímã a cerca de 1 cm do sensor com a porta fechada"]},
  m7:{missao:"Montar um honeypot e observar uma varredura na rede de laboratório isolada.",fazer:["Ler e confirmar o termo de uso do laboratório","Carregar o honeypot na porta 2323","Conectar com telnet ou nc e digitar um usuário e uma senha","Executar o nmap apenas contra o seu módulo"],sucesso:"Alerta com origem e usuário no Serial, LED e buzzer acionados, sem registro da senha.",evid:["Serial com [ALERTA] origem e usuário","Comparação entre conexão com login e varredura","Três regras éticas e de LGPD escritas pelo aluno"],pre:["Rede isolada, sem acesso à Internet ou à rede da escola","Autorização do professor para a varredura"]}
 };
-function montSVG(m){
-  var it = MONT[m.id], n = it.length, rowH = 112, W = 860, H = Math.max(230, n*rowH + 30);
-  var by = H/2 - 90;
-  var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Montagem do módulo '+m.n+'">';
-  s += '<rect x="0" y="0" width="'+W+'" height="'+H+'" rx="12" fill="currentColor" opacity=".04"/>';
-  s += '<svg x="14" y="'+by+'" width="270" height="175" viewBox="0 0 200 130">'+FIGS.uno.s+'</svg>';
-  s += '<svg x="22" y="'+(by-12)+'" width="270" height="175" viewBox="0 0 200 130" >'+FIGS.shield.s+'</svg>';
-  s += '<text x="150" y="'+(by+176)+'" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">Arduino Uno + Ethernet Shield (encaixado)</text>';
-  s += '<text x="150" y="'+(by+192)+'" text-anchor="middle" fill="currentColor" font-size="10" opacity=".75">IP 192.168.50'+m.ip+' · cabo RJ45 ao switch</text>';
-  it.forEach(function(c,i){
-    var y0 = 20 + i*rowH, x1 = 292, y1 = by + 40 + (n>1 ? i*(80/(n-1)) : 40), x2 = 470, y2 = y0 + 45;
-    s += '<path d="M'+x1+' '+y1+' C'+(x1+90)+' '+y1+' '+(x2-90)+' '+y2+' '+x2+' '+y2+'" stroke="'+c.c+'" stroke-width="3" fill="none"/><circle cx="'+x1+'" cy="'+y1+'" r="4" fill="'+c.c+'"/>';
-    s += '<rect x="'+(x1+16)+'" y="'+(y1-9)+'" width="'+(c.p.length*6.2+14)+'" height="16" rx="8" fill="'+c.c+'"/><text x="'+(x1+23)+'" y="'+(y1+3)+'" fill="#fff" font-size="10" font-weight="700">'+esc(c.p)+'</text>';
-    var fs = FIGS[c.f].s;
-    if (c.f === "led") fs = fs.split("#ef4444").join(c.c).split("#b91c1c").join(c.c);
-    s += '<svg x="'+x2+'" y="'+y0+'" width="140" height="91" viewBox="0 0 200 130">'+fs+'</svg>';
-    var words = c.x.split(" "), lines = [""];
-    words.forEach(function(w){ if ((lines[lines.length-1]+" "+w).length > 34) lines.push(w); else lines[lines.length-1] = (lines[lines.length-1]+" "+w).trim(); });
-    s += '<text x="'+(x2+150)+'" y="'+(y0+30)+'" fill="currentColor" font-size="12.5" font-weight="700">'+esc(c.n)+'</text>';
-    lines.forEach(function(l,li){ s += '<text x="'+(x2+150)+'" y="'+(y0+47+li*13)+'" fill="currentColor" font-size="10.5" opacity=".8">'+esc(l)+'</text>'; });
-  });
-  return s + '</svg>';
-}
+
 
 var MAT_BASE = [["Arduino Uno R3","1"],["Ethernet Shield (W5100/W5500) encaixado no Uno","1"],["Cabo USB tipo B","1"],["Cabo de rede RJ45 (PC, Arduino e roteador ao switch)","3"],["Switch da bancada, 5 ou 8 portas (rede isolada)","1"],["Roteador TP-Link TL-WR829N, configurado como 192.168.50.1 (veja Ferramentas)","1"],["PC com Arduino IDE e Wireshark","1"]];
 var MAT_PROTO = [["Protoboard","1"],["Jumpers macho-macho (pretos, laranja, amarelo, azul, verde, vermelho)","10"]];
@@ -3903,13 +3954,13 @@ function topoSVG(mid){
     s += '<path d="M380 182 C 300 200, 180 200, 155 250" ' + L + '/>';
     s += '<path d="M490 182 C 560 200, 620 210, 625 250" ' + L + '/>';
     /* switch */
-    s += '<rect x="355" y="148" width="160" height="34" rx="6" fill="#374151"/>';
-    for (var k = 0; k < 8; k++) s += '<rect x="'+(367+k*18)+'" y="158" width="11" height="9" rx="1.5" fill="#9CA3AF"/>';
+    s += '<rect x="355" y="148" width="160" height="34" rx="6" fill="url(#gSw)" stroke="#0e151c" filter="url(#fSh)"/><rect x="357" y="150" width="156" height="5" rx="3" fill="#fff" opacity=".12"/>';
+    for (var k = 0; k < 8; k++) s += '<rect x="'+(367+k*18)+'" y="158" width="11" height="9" rx="1.5" fill="url(#gSilV)" stroke="#6f7b86" stroke-width=".5"/><rect x="'+(369+k*18)+'" y="160" width="7" height="5" fill="#0a0c0e"/>';
     s += topoTxt(435, 200, "Switch da bancada", {s:12, w:700});
   }
   /* roteador */
   s += '<line x1="395" y1="40" x2="388" y2="14" stroke="#0B1F3B" stroke-width="4" stroke-linecap="round"/><line x1="475" y1="40" x2="482" y2="14" stroke="#0B1F3B" stroke-width="4" stroke-linecap="round"/>';
-  s += '<rect x="370" y="40" width="130" height="44" rx="10" fill="#0B1F3B"/>';
+  s += '<rect x="370" y="40" width="130" height="44" rx="10" fill="url(#gSw)" stroke="#06101f" filter="url(#fSh)"/><rect x="372" y="42" width="126" height="7" rx="4" fill="#fff" opacity=".13"/>';
   [0,1,2,3].forEach(function(i){ s += '<circle cx="'+(388+i*11)+'" cy="62" r="3" fill="'+(i<2?"#5FD08A":"#9CA3AF")+'"/>'; });
   s += topoTxt(458, 58, "Roteador", {s:12, w:700, c:"#fff"}) + topoTxt(458, 74, "192.168.50.1", {s:11, c:"#CFE9D8"});
   /* nuvem */
@@ -3917,12 +3968,12 @@ function topoSVG(mid){
   s += topoTxt(684, 62, "Internet", {s:13, w:700, c:"#1E3A8A"}) + (T.net ? topoTxt(684, 78, T.net, {s:11, c:"#1E3A8A"}) : "") + '</g>';
   /* PC */
   s += '<rect x="60" y="250" width="186" height="130" rx="12" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>';
-  s += '<rect x="90" y="262" width="62" height="40" rx="4" fill="#0B1F3B"/><rect x="95" y="267" width="52" height="30" rx="2" fill="#2F6FB0"/><rect x="114" y="303" width="14" height="6" fill="#0B1F3B"/><rect x="104" y="309" width="34" height="4" rx="2" fill="#0B1F3B"/><rect x="160" y="262" width="20" height="51" rx="3" fill="#374151"/><circle cx="170" cy="303" r="2.5" fill="#5FD08A"/>';
+  s += '<g filter="url(#fSh)"><rect x="90" y="262" width="62" height="40" rx="4" fill="url(#gBlk)"/></g><rect x="95" y="267" width="52" height="30" rx="2" fill="url(#gGlass)"/><path d="M95 267 H147 L95 290z" fill="#fff" opacity=".22"/><rect x="114" y="303" width="14" height="6" fill="#2b3036"/><rect x="104" y="309" width="34" height="4" rx="2" fill="url(#gBlk)"/><g filter="url(#fSh)"><rect x="160" y="262" width="20" height="51" rx="3" fill="url(#gSw)"/></g><rect x="164" y="268" width="12" height="3" fill="#0a0c0e"/><circle cx="170" cy="303" r="2.5" fill="#5FD08A"/>';
   s += topoTxt(190, 288, "PC", {s:15, w:700, a:"start"}) + topoTxt(76, 334, "192.168.50.10", {s:12, w:700, a:"start"});
   T.pc.forEach(function(t,i){ s += topoTxt(76, 350 + i*13, "• " + t, {s:11, a:"start"}); });
   /* Arduino */
   s += '<rect x="530" y="250" width="190" height="130" rx="12" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>';
-  s += '<rect x="544" y="262" width="74" height="46" rx="5" fill="#0E7490"/><rect x="548" y="266" width="66" height="5" fill="#0B3B47"/><rect x="600" y="290" width="14" height="14" rx="2" fill="#C0C6CC"/><circle cx="556" cy="300" r="3" fill="#F59E0B"/>';
+  s += '<g filter="url(#fSh)"><rect x="544" y="262" width="74" height="46" rx="5" fill="url(#gSh)" stroke="#0d2c52"/></g><rect x="548" y="266" width="66" height="5" fill="url(#gBlk)"/><rect x="548" y="298" width="66" height="5" fill="url(#gBlk)"/><rect x="596" y="278" width="20" height="20" rx="2" fill="url(#gSil)" stroke="#6f7b86" stroke-width=".6"/><rect x="544" y="276" width="22" height="18" rx="2" fill="url(#gSil)" stroke="#6f7b86" stroke-width=".6"/><circle cx="556" cy="300" r="2.5" fill="#43e07a"/>';
   s += topoTxt(628, 276, "Arduino + Shield", {s:13, w:700, a:"start"}) + topoTxt(628, 292, ip, {s:11, a:"start"});
   T.ard.forEach(function(t,i){ s += topoTxt(540, 340 + i*13, "• " + t, {s:11, a:"start"}); });
   /* componentes do Arduino */
@@ -4064,7 +4115,7 @@ function tabAula0(m){
   return h;
 }
 function tabImagens(m){
-  return '<div class="card"><h3>Componentes deste módulo</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações esquemáticas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">'+m.fig.map(figCard).join("")+'</div></div><div class="card"><h3>Diagrama de sequência: '+esc(m.seq.t)+'</h3>'+seqSVG(m.seq)+'</div>';
+  return '<div class="card"><h3>Componentes deste módulo</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações detalhadas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">'+m.fig.map(figCard).join("")+'</div></div><div class="card"><h3>Diagrama de sequência: '+esc(m.seq.t)+'</h3>'+seqSVG(m.seq)+'</div>';
 }
 function tabQuiz(m){
   var ok = 0, ans = 0, h = '';
@@ -4580,7 +4631,7 @@ function basTotal(){ var s = 0; BAS.forEach(function(m){ s += basProg(m); }); re
 
 /* esquema com ligações (sem Ethernet Shield) e peças */
 function tabPecas(m){
-  var h = '<div class="card"><h3>Peças desta aula</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações esquemáticas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">' + m.fig.map(figCard).join("") + '</div></div>';
+  var h = '<div class="card"><h3>Peças desta aula</h3><p style="color:var(--mut);font-size:.9rem">Ilustrações detalhadas em vetor (não são fotos): servem para reconhecer cada peça e seus terminais antes de montar.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">' + m.fig.map(figCard).join("") + '</div></div>';
   if (m.id === "b1") h += '<div class="card"><h3>Como o LED fica na protoboard</h3>' + bbSVG() + '</div>';
   return h;
 }
@@ -4615,7 +4666,7 @@ document.addEventListener("click", function(e){
 
 render();
 </script>
-<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 04/12/2026 (roteiro de aulas do Projeto integrador)</footer>
+<footer class="noprint" style="text-align:center;padding:18px;color:var(--mut);font-size:.85rem">ArduNet Lab · Prof. Eber Santana · @prof.ebersantana · versão 08/12/2026 (ilustrações realistas)</footer>
 <script src="/disciplinas/aparencia.js"></script>
 <script>window.PORTAL_PASTA="ardunet-lab";</script>
 <script src="/disciplinas/config.js"></script>

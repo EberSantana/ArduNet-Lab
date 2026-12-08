@@ -95,6 +95,8 @@ class Bancada {
     this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     this.r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     this.r.outputColorSpace = THREE.SRGBColorSpace;
+    this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.05;
     this.cena = new THREE.Scene();
     this.cam = new THREE.PerspectiveCamera(40, 1, 0.5, 2000);
     this.alvo = new THREE.Vector3(-2, 4, 0);
@@ -144,7 +146,7 @@ class Bancada {
 
   luzes() {
     this.cena.add(new THREE.HemisphereLight(0xffffff, 0x9ca3af, 1.6));
-    const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(60, 120, 80); this.cena.add(d);
+    const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(60, 120, 80); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); { const sc = d.shadow.camera; sc.left = -110; sc.right = 110; sc.top = 110; sc.bottom = -110; sc.near = 10; sc.far = 400; } d.shadow.bias = -0.0004; d.shadow.radius = 3; this.cena.add(d);
     const d2 = new THREE.DirectionalLight(0xffffff, 0.5); d2.position.set(-80, 60, -40); this.cena.add(d2);
   }
 
@@ -477,6 +479,7 @@ class Bancada {
     if (this.cartao) { if (this.cartaoT) this.cartaoT = Math.max(0, this.cartaoT - dt); this.cartao.position.y = 4.2 + Math.sin(t * 2) * 0.4 - (this.cartaoT || 0) * 2; }
     if (this.ondas) this.ondas.forEach(w => { const f = (t * 0.6 + w.k / 3) % 1; w.m.scale.setScalar(0.6 + f); w.m.material.opacity = 0.55 * (1 - f); });
     if (this.pulsoPC) { this.pulsoPC = Math.max(0, this.pulsoPC - dt); this.pc.children[1].material.emissiveIntensity = 0.6 + Math.sin(t * 10) * 0.4 * this.pulsoPC; }
+    if (!this._sombras) { this._sombras = true; this.cena.traverse(function (o) { if (o.isMesh && !(o.material && o.material.isMeshBasicMaterial)) { o.castShadow = true; o.receiveShadow = true; } }); }
     this.r.render(this.cena, this.cam);
   }
 }
