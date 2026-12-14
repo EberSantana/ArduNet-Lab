@@ -59,7 +59,7 @@ class Mapa {
     raiz.classList.add("b3d");
     raiz.appendChild(cv);
     cv.setAttribute("role", "img");
-    cv.setAttribute("aria-label", "Mapa 3D da rede do laboratório: um switch no centro ligado ao PC, ao roteador e a oito módulos Arduino. Arraste para girar, use a roda ou dois dedos para aproximar e toque em um equipamento para ver um ping.");
+    cv.setAttribute("aria-label", "Mapa 3D da rede do laboratório: as portas LAN do roteador no centro, ligadas ao PC, ao roteador e a oito módulos Arduino. Arraste para girar, use a roda ou dois dedos para aproximar e toque em um equipamento para ver um ping.");
     this.ui();
     this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     this.r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
