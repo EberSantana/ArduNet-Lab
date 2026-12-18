@@ -113,6 +113,7 @@ class Bancada {
 
   parar() {
     this.vivo = false;
+    if (this.elRev) { this.elRev.remove(); this.elRev = null; }
     cancelAnimationFrame(this.quadro);
     if (this.ro) this.ro.disconnect();
     this.cena.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
@@ -378,20 +379,25 @@ class Bancada {
 
   desafio() {
     const s = this.spec, q = [];
-    (this.alvosPino || []).forEach(a => q.push({ p: "Toque no componente ligado ao pino <b>" + a.pino + "</b>.", ok: o => o.userData.pino === a.pino }));
-    q.push({ p: "Toque no equipamento que tem o IP <b>" + s.pc + "</b>.", ok: o => o.userData.info && o.userData.info.t === "PC da bancada" });
-    q.push({ p: "Toque no <b>gateway</b> da rede (192.168.50.1).", ok: o => o.userData.info && o.userData.info.t.indexOf("Roteador") === 0 });
-    q.push({ p: "Toque no equipamento que tem o IP <b>" + s.ip + "</b>.", ok: o => o.userData.info && o.userData.info.t.indexOf("Arduino Uno") === 0 });
-    if (!s.eq) q.push({ p: "Toque no equipamento de <b>camada 2</b> que encaminha pelo MAC.", ok: o => o.userData.info && o.userData.info.t.indexOf("Switch") === 0 });
+    (this.alvosPino || []).forEach(a => q.push({ p: "Toque no componente ligado ao pino <b>" + a.pino + "</b>.", certo: "o componente ligado ao pino " + a.pino + (a.nome ? " (" + a.nome + ")" : ""), pq: "Siga o fio que sai do pino <b>" + a.pino + "</b> do Arduino até a protoboard: o componente nessa trilha é o que o código lê ou controla por esse pino. Confira também a Folha de bancada.", ok: o => o.userData.pino === a.pino }));
+    q.push({ p: "Toque no equipamento que tem o IP <b>" + s.pc + "</b>.", certo: "PC da bancada", pq: "O IP " + s.pc + " é do <b>PC da bancada</b>, que roda o painel e o broker. O roteador é o gateway (.1) e o Arduino tem o IP " + s.ip + ", fixo no código.", ok: o => o.userData.info && o.userData.info.t === "PC da bancada" });
+    q.push({ p: "Toque no <b>gateway</b> da rede (192.168.50.1).", certo: "Roteador", pq: "Gateway é a saída da rede local: o <b>roteador</b>. Quando o destino não está na rede 192.168.50.0/24, o pacote vai para ele (192.168.50.1).", ok: o => o.userData.info && o.userData.info.t.indexOf("Roteador") === 0 });
+    q.push({ p: "Toque no equipamento que tem o IP <b>" + s.ip + "</b>.", certo: "Arduino Uno com o shield Ethernet", pq: "O IP " + s.ip + " está no código do Arduino (<code>Ethernet.begin(mac, ip)</code>). Ele é fixo para o PC sempre achar a placa no mesmo endereço.", ok: o => o.userData.info && o.userData.info.t.indexOf("Arduino Uno") === 0 });
+    if (!s.eq) q.push({ p: "Toque no equipamento de <b>camada 2</b> que encaminha pelo MAC.", certo: "Switch", pq: "O <b>switch</b> trabalha na camada 2 (enlace): aprende o MAC de quem está em cada porta e manda o quadro só para a porta certa. O roteador trabalha na camada 3, com endereços IP.", ok: o => o.userData.info && o.userData.info.t.indexOf("Switch") === 0 });
     for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = q[i]; q[i] = q[j]; q[j] = t; }
     this.des = { q, i: 0, acertos: 0, erros: 0 };
     this.elInfo.hidden = true;
+    if (this.elRev) { this.elRev.remove(); this.elRev = null; }
     this.pergunta();
   }
 
   pergunta() {
     const d = this.des;
-    if (d.i >= d.q.length) { this.elLeg.innerHTML = "<b>Desafio concluído:</b> " + d.acertos + " de " + d.q.length + " na primeira tentativa. Anote no caderno o que errou."; this.des = null; return; }
+    if (d.i >= d.q.length) {
+      const errs = d.q.filter(x => x.errou);
+      this.elLeg.innerHTML = "<b>Desafio concluído:</b> " + d.acertos + " de " + d.q.length + " na primeira tentativa." + (errs.length ? " Veja abaixo da bancada o porquê de cada erro." : " Sem erros!");
+      this.revisao(errs); this.des = null; return;
+    }
     this.elLeg.innerHTML = '<span class="b3d-n" style="background:#0B1F3B">' + (d.i + 1) + "/" + d.q.length + "</span>" + d.q[d.i].p;
   }
 
@@ -403,8 +409,21 @@ class Bancada {
       d.i++; setTimeout(() => this.pergunta(), 700);
     } else {
       q.errou = true; d.erros++;
+      const nome = o.userData.info ? o.userData.info.t : "outro objeto";
+      q.voce = q.voce || []; if (q.voce.indexOf(nome) < 0) q.voce.push(nome);
       this.mostra("Ainda não", "Isso é: <b>" + (o.userData.info ? o.userData.info.t : "outro objeto") + "</b>. Tente de novo.");
     }
+  }
+
+  revisao(errs) {
+    if (this.elRev) this.elRev.remove();
+    const r = document.createElement("div"); r.className = "b3d-rev"; r.setAttribute("role", "status");
+    const tira = s => String(s).replace(/<[^>]+>/g, "");
+    r.innerHTML = !errs.length ? "<p><b>Desafio sem nenhum erro. Excelente!</b></p>" :
+      "<h4>Revise seus erros no desafio</h4><p class=\"b3d-rev-sub\">Leia o porquê de cada um e tente o desafio de novo.</p><ol>" + errs.map(q =>
+        "<li><p class=\"q\">" + tira(q.p) + "</p><p><span class=\"v\"><b>Você tocou:</b> " + (q.voce || []).join(", ") + "</span> <span class=\"c\"><b>Certo:</b> " + q.certo + "</span></p><p class=\"pq\"><b>Por quê?</b> " + q.pq + "</p></li>").join("") + "</ol>";
+    this.raiz.parentNode.insertBefore(r, this.raiz.nextSibling);
+    this.elRev = r;
   }
 
   vista(v) {
